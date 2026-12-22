@@ -255,20 +255,6 @@ body.beat .tape{translate:0 calc(var(--kick,0) * -5px)}
 #tOpen{position:absolute;left:0;top:0;translate:-50% -50%;width:var(--tb,110px);height:var(--tb,110px);min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.05;white-space:normal;z-index:2;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);letter-spacing:.03em;font-size:17px;overflow:visible;transition:scale .25s cubic-bezier(.2,1.6,.4,1),rotate .4s cubic-bezier(.2,1.6,.4,1)}
 #tOpen:hover{scale:1.07;rotate:-6deg}
 .tools:not(.shut) #tOpen{rotate:8deg}
-/* the little critter on the Visual play button: bobs, glances around, and every few seconds hops and waves for attention */
-.crit{position:absolute;top:-34px;left:-2px;width:50px;height:50px;pointer-events:none;transform-origin:50% 100%;animation:critBob 6s ease-in-out infinite;transition:scale .3s cubic-bezier(.3,1.6,.4,1),opacity .2s}
-.crit svg{width:100%;height:100%;overflow:visible}
-.crit .arm{transform-origin:33px 23px;animation:critWave 6s ease-in-out infinite}
-.crit .props>g{display:none}.crit .props>g.on{display:inline}
-.crit .pu{fill:#141414;animation:critLook 6s ease-in-out infinite}
-.crit .lid{transform-origin:20px 19px;animation:critBlink 4.3s steps(1) infinite;fill:#ffd23a}
-.tools:not(.shut) .crit{scale:0;opacity:0}
-#tOpen:hover .crit{animation-duration:1.6s}
-@keyframes critBob{0%,60%,100%{translate:0 0;rotate:0deg}30%{translate:0 -2px;rotate:-3deg}70%{translate:0 -16px;rotate:-10deg}76%{translate:0 0;rotate:4deg;scale:1.12 .88}82%{translate:0 -9px;rotate:6deg;scale:1}88%{translate:0 0;rotate:0deg}}
-@keyframes critWave{0%,66%,92%,100%{rotate:0deg}70%{rotate:-38deg}74%{rotate:12deg}78%{rotate:-38deg}82%{rotate:12deg}86%{rotate:-30deg}}
-@keyframes critLook{0%,20%{translate:0 0}25%,45%{translate:-1.6px .4px}50%,64%{translate:1.6px -.6px}68%,90%{translate:-.4px -1.4px}}
-@keyframes critBlink{0%,92%{scale:1 0}93%,97%{scale:1 1}}
-@media(prefers-reduced-motion:reduce){.crit,.crit .arm,.crit .pu,.crit .lid{animation:none}}
 .tools.shut .tip{display:none}
 @media(min-width:761px){
   .tools{top:50%;bottom:auto;right:70px}
@@ -506,7 +492,7 @@ dialog::backdrop{background:rgba(20,20,20,.94)}
 <div id="stamps" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <div class="tools shut" role="toolbar" aria-label="Play with the page">
-  <button id="tOpen" aria-expanded="false" aria-label="Visual play: play with the page"><span class="vlbl">Visual play</span><span class="crit" aria-hidden="true"><svg viewBox="0 0 40 40"><g class="arm"><path d="M33 23q6-3 6-10" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/><g class="props" transform="translate(39 11) scale(1.75) translate(-38.5 -8)"><g><rect x="35.5" y="1" width="5" height="12" rx="1.5" fill="#e8261c" stroke="#141414" stroke-width="1.6"/><path d="M36 1l2-4 2 4z" fill="#141414"/></g><g><rect x="34" y="2" width="8" height="12" rx="2" fill="#3ec9c0" stroke="#141414" stroke-width="1.6"/><rect x="36.5" y="-1.5" width="3" height="3.5" fill="#141414"/><path d="M34 7h8" stroke="#141414" stroke-width="1.2"/></g><g><circle cx="38.5" cy="8" r="5.5" fill="#ffd23a" stroke="#141414" stroke-width="1.6"/><circle cx="38.5" cy="8" r="2.2" fill="#fff" stroke="#141414" stroke-width="1.2"/></g><g><circle cx="38" cy="9" r="5.5" fill="#141414"/><circle cx="36" cy="7" r="1.4" fill="#fff" opacity=".55"/><path d="M40.5 4.5q2-4 5-3" stroke="#141414" stroke-width="1.6" fill="none"/><circle cx="45.6" cy="1.4" r="1.5" fill="#ff7a2f"/></g><g><path d="M32.5 8q5-5.5 10.5 0q-5.5 5.5-10.5 0z" fill="#ff8a3d" stroke="#141414" stroke-width="1.4"/><path d="M43 8l4.5-3.5v7z" fill="#ff8a3d" stroke="#141414" stroke-width="1.4" stroke-linejoin="round"/><circle cx="35.5" cy="7.2" r="1" fill="#141414"/></g><g><path d="M38 -3v6" stroke="#141414" stroke-width="1.5" stroke-dasharray="1.6 1.2"/><circle cx="38" cy="8.5" r="5.5" fill="#8b8580" stroke="#141414" stroke-width="1.6"/><circle cx="36.2" cy="6.6" r="1.5" fill="#fff" opacity=".5"/></g></g></g><path d="M20 3c8 4 15 10 15 19 0 8-6 14-15 14S5 30 5 22C5 13 12 7 20 3z" fill="#ffd23a" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="20" r="5" fill="#fff" stroke="#141414" stroke-width="2"/><circle cx="26" cy="20" r="5" fill="#fff" stroke="#141414" stroke-width="2"/><circle class="pu" cx="14.5" cy="20.5" r="2.3"/><circle class="pu" cx="26.5" cy="20.5" r="2.3"/><g class="lid"><rect x="8.5" y="14.5" width="11" height="11" rx="5.5"/><rect x="20.5" y="14.5" width="11" height="11" rx="5.5"/></g><path d="M15.5 29q4.5 3 9 0" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/><path d="M9 33l-2 4M31 33l2 4" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/></svg></span></button>
+  <button id="tOpen" aria-expanded="false" aria-label="Visual play: play with the page"><span class="vlbl">Visual play</span></button>
   <div class="grp"><button data-mode="draw" aria-pressed="false">Marker</button><button data-mode="spray" aria-pressed="false">Spray</button><button data-mode="tape" aria-pressed="false">Tape</button><button data-mode="cable" aria-pressed="false">Cable</button><button data-mode="letters" aria-pressed="false">Letters</button><button data-mode="stamp" aria-pressed="false">Stamp</button><button data-mode="bomb" aria-pressed="false">Bomb</button><button data-mode="zap" aria-pressed="false">Zap</button></div>
   <div class="grp"><button class="sw" data-ink="#e8261c" aria-pressed="true" aria-label="Red ink" style="background:#e8261c"></button><button class="sw" data-ink="#141414" aria-pressed="false" aria-label="Black ink" style="background:#141414"></button><button class="sw" data-ink="#ffd23a" aria-pressed="false" aria-label="Yellow ink" style="background:#ffd23a"></button><button class="sw" data-ink="#1a9be6" aria-pressed="false" aria-label="Blue ink" style="background:#1a9be6"></button><button id="tUndo">Undo</button><button id="tClear">Clear</button></div>
   <div class="grp"><button id="tScatter">Scatter</button><button id="tConf" aria-pressed="false">Confetti</button><button id="tXerox" aria-pressed="false">Photocopy</button><button id="tSound" aria-pressed="false">Sound</button><button id="tGrav" aria-pressed="false">Gravity</button><button id="tVortex" aria-pressed="false">Vortex</button><button id="tRats" aria-pressed="false">Rats</button><button id="tBeat" aria-pressed="false">Beat</button><button id="tMag" aria-pressed="false">Magnet</button><button id="tTilt" aria-pressed="false">Tilt</button><button id="tFlood" aria-pressed="false">Flood</button><button id="tSmoke" aria-pressed="false">Smoke</button><button id="tWreck" aria-pressed="false">Wrecking ball</button><button id="tJelly" aria-pressed="false">Jelly</button></div>
@@ -791,10 +777,6 @@ function fanTools() {
   t.style.setProperty('--fanH', Math.round(R * fs + 40) + 'px');
 }
 fanTools(); addEventListener('resize', fanTools);
-// the critter holds up a different tool each time it hops for attention
-(() => { const c = document.querySelector('#tOpen .crit'); if (!c) return; const ps = c.querySelectorAll('.props>g'); let i = Math.random() * ps.length | 0;
-  const show = () => ps.forEach((p, k) => p.classList.toggle('on', k === i)); show();
-  c.addEventListener('animationiteration', e => { if (e.animationName === 'critBob') { i = (i + 1) % ps.length; show(); } }); })();
 $('tOpen').onclick = () => { const t = $('tOpen').parentElement, shut = t.classList.toggle('shut'); $('tOpen').setAttribute('aria-expanded', !shut); $('tOpen').querySelector('.vlbl').textContent = shut ? 'Visual play' : 'Close'; document.body.classList.toggle('playing', !shut); if (shut) setMode(''); };
 setMode('');
 
