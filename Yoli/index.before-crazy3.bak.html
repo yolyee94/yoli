@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoli</title>
+<meta name="claude:search" content="A portfolio website named Yoli showing real-time TouchDesigner works: a raymarched still life, a depth-camera body dissolving into particles, a physics grain field and a generative zine-composition engine, plus Rat Synth Jam, a browser rhythm game about a rat playing synths. A contact section lists email, phone and Instagram. The hero runs a live reaction-diffusion ink simulation you can touch, a Gravity mode makes every letter and sticker fall with real physics so you can fling them, letters play synth notes, and a Shape machine section is an animated geometric tile grid that ripples on hover and rebuilds on click. It is a punk playground: draw with a marker or spray paint, lay tape, type cut-out letters onto the paper, stamp, drag, spin and scatter stickers, drop a confetti trail, switch to photocopy mode, turn on synthesized sound effects, flip the moving tapes, re-cut ransom letters by clicking them, and type your own ransom note. The hero is a hot-pink grunge poster with ink drips and a giant distressed word. Visitors watch looping clips, flip through generated pages and open any piece full screen. It looks like a Memphis-meets-punk zine: ransom-note and blackletter lettering, torn taped cut-outs on xeroxed halftone paper, red marker scrawls, ink splatters, barcodes, squiggles, dot grids, warning tape and fluoro pink, teal, yellow, red and blue on grainy paper, with a Surprise me button that remixes the page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Archivo+Black&family=Courier+Prime:wght@400;700&family=Oswald:wght@600&family=Permanent+Marker&family=Pirata+One&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f7f0e3;--ink:#141414;--a:#ff4f87;--b:#3ec9c0;--c:#ffd23a;--d:#1a9be6;--r:#e8261c;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--grain),radial-gradient(rgba(20,20,20,.13) .9px,transparent 1.2px) 0 0/5px 5px,linear-gradient(90deg,transparent 0 11%,rgba(20,20,20,.05) 11.4%,transparent 12% 63%,rgba(20,20,20,.04) 63.3%,transparent 64%),var(--paper);color:var(--ink);font:17px/1.55 "Courier Prime",ui-monospace,monospace;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.band{position:relative;padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--paper)}
+nav .wrap{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.logo{font:400 26px/1 "Archivo Black",sans-serif;text-decoration:none;background:var(--c);color:var(--ink);padding:4px 10px;transform:rotate(-3deg)}
+nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav .links a{text-decoration:none;font-weight:700;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center}
+nav .links a:hover{background:var(--a);color:var(--ink)}
+.sup{min-height:44px;padding:0 16px;border:2px solid var(--paper);background:var(--a);color:var(--ink);font:400 15px "Archivo Black",sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--paper)}
+.sup:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--paper)}
+
+/* ransom letters */
+.ransom{display:flex;flex-wrap:wrap;gap:.04em .02em;margin:0;line-height:1;font-size:clamp(84px,12.5vw,190px)}
+.ransom span{display:inline-block;padding:.02em .1em .06em;box-shadow:.05em .05em 0 var(--ink)}
+.small.ransom{font-size:clamp(34px,5vw,56px)}
+
+/* stickers */
+#hs{position:absolute;inset:0;pointer-events:none}
+.stk{position:absolute;pointer-events:none;z-index:1}
+.stk svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* hero */
+.hero{overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .txt{position:relative;z-index:2}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:34ch;margin:26px 0 0;background:var(--paper);padding:6px 8px;display:inline-block}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:3px solid var(--ink);background:var(--paper);font:400 16px "Archivo Black",sans-serif;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--ink)}
+.btn.fill{background:var(--c)}
+.btn:hover{background:var(--a)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+
+/* cut-outs */
+.cut{position:relative;filter:drop-shadow(9px 9px 0 var(--ink));z-index:2}
+.cut .in{background:#fff;padding:10px 10px 14px;clip-path:var(--torn)}
+.cut video,.cut img{width:100%;height:100%;object-fit:cover;background:#111}
+.cut::before{content:"";position:absolute;z-index:3;top:-14px;left:50%;width:110px;height:30px;margin-left:-55px;background:color-mix(in srgb,var(--c) 70%,transparent);transform:rotate(var(--tape,-6deg))}
+.cut .lbl{position:absolute;z-index:3;background:#fff;border:1px solid var(--ink);padding:2px 8px;font-size:14px;bottom:-12px;left:18px;transform:rotate(-4deg)}
+.hero .cut{transform:rotate(2.5deg)}
+.hero .cut .in{aspect-ratio:16/9}
+
+/* hazard */
+.hazard{height:38px;background:repeating-linear-gradient(-45deg,var(--c) 0 22px,var(--ink) 22px 44px);transform:rotate(-1.2deg);margin:0 -2vw;border-block:3px solid var(--ink);position:relative;z-index:3}
+.hazard.r{transform:rotate(1deg)}
+
+/* works */
+h2{margin:0 0 clamp(28px,4vw,56px)}
+.work > div{position:relative;z-index:2}
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(28px,4vw,56px);position:relative}
+.work:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.work:nth-child(even) .media{order:2}
+.media{display:flex;justify-content:center;position:relative}
+.media::before{content:"";position:absolute;z-index:0;inset:12% -3% -7% 10%;background:var(--hl);border:3px solid var(--ink);transform:rotate(-3deg)}
+.work:nth-child(even) .media::before{inset:-6% 12% 14% -3%;border-radius:0 0 50% 50%/0 0 30% 30%;background:var(--hl) radial-gradient(var(--ink) 1.5px,transparent 1.7px) 0 0/16px 16px}
+#ws{position:absolute;inset:0;pointer-events:none}
+.media .cut{width:100%}
+.media .cut.tall{width:min(100%,340px)}
+.media .cut.sq{width:min(100%,540px)}
+.work h3{font:400 clamp(30px,4vw,50px)/1.05 "Abril Fatface",serif;margin:0 0 14px}
+.work h3 b{font-weight:400;background:linear-gradient(transparent 55%,var(--hl,var(--c)) 55% 92%,transparent 92%);padding:0 .1em}
+.work p{margin:0 0 18px;max-width:46ch}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.specs span{background:#fff;border:1px solid var(--ink);padding:2px 10px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.specs span:nth-child(odd){transform:rotate(-2deg)}.specs span:nth-child(even){transform:rotate(1.5deg)}
+.play{all:unset;position:absolute;inset:0;cursor:zoom-in;z-index:4}
+.shots{position:relative;width:min(100%,600px);aspect-ratio:1.25/1}
+.shots .cut{position:absolute}
+.shots .cut:nth-child(1){left:0;top:0;width:80%;transform:rotate(-3deg)}
+.shots .cut:nth-child(1) .in{aspect-ratio:1000/797}
+.shots .cut:nth-child(2){right:0;bottom:0;width:50%;transform:rotate(6deg);z-index:3}
+.shots .cut:nth-child(2) .in{aspect-ratio:700/616}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.contact{display:grid;gap:10px;font-size:clamp(18px,2vw,22px)}
+.contact .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.contact .k{font:400 16px "Permanent Marker",cursive;color:var(--c);min-width:5.5em}
+.contact a{overflow-wrap:anywhere}
+.cp{min-height:44px;padding:0 14px;border:2px solid var(--paper);background:transparent;color:var(--paper);font:700 14px "Courier Prime",monospace;cursor:pointer}
+.cp:hover{background:var(--paper);color:var(--ink)}
+.pages{position:relative;width:min(100%,520px);aspect-ratio:1/1.05}
+.pages .cut{position:absolute;width:56%}
+.pages .cut .in{aspect-ratio:1080/1528}
+.pages .cut:nth-child(1){left:0;top:4%;transform:rotate(-7deg)}
+.pages .cut:nth-child(2){left:24%;top:0;transform:rotate(3deg);z-index:3}
+.pages .cut:nth-child(3){right:0;top:9%;transform:rotate(9deg)}
+
+/* about */
+.about{background:var(--b) radial-gradient(var(--ink) 1.6px,transparent 1.8px) 0 0/22px 22px}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,56px);align-items:start}
+.about .card{background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:clamp(20px,3vw,36px);transform:rotate(-1deg)}
+.about .card p{font-size:clamp(17px,1.8vw,21px);margin:0 0 14px;max-width:46ch}
+.about .card p:last-child{margin:0}
+
+/* footer */
+footer{background:var(--grain),radial-gradient(rgba(247,240,227,.09) .9px,transparent 1.2px) 0 0/5px 5px,var(--ink);color:var(--paper);overflow:hidden}
+footer .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+footer .ransom span{box-shadow:.05em .05em 0 var(--paper)}
+footer a{font-weight:700;background:var(--a);color:var(--ink);padding:2px 6px;text-decoration:none}
+.marks{display:flex;justify-content:space-between;width:100%;margin-top:32px;font-size:14px}
+.marks b{background:var(--paper);color:var(--ink);padding:2px 8px}
+
+/* punk layer */
+.cut .in{position:relative}
+.work h3 b{font-family:"Pirata One",serif;font-size:1.25em}
+.note{position:absolute;z-index:3;right:0;top:-34px;font:400 clamp(22px,2.6vw,30px)/1 "Permanent Marker",cursive;color:var(--r);transform:rotate(-7deg);pointer-events:none}
+.note svg{width:70px;height:40px;vertical-align:middle;margin-left:4px}
+.tape{position:relative;z-index:4;margin:-40px -3vw 0;background:var(--ink);color:var(--paper);transform:rotate(2.2deg);border-block:3px solid var(--r);overflow:hidden;white-space:nowrap;font:400 clamp(20px,2.6vw,30px)/1.6 "Rubik Dirt",sans-serif}
+.tape span{display:inline-block;padding-left:1em}
+.tape.red{background:var(--r);color:var(--ink);border-color:var(--ink);transform:rotate(-1.6deg);margin-top:-10px}
+.circ{position:relative;white-space:nowrap}
+.circ::after{content:"";position:absolute;inset:-6px -12px;border:3px solid var(--r);border-radius:50%;transform:rotate(-4deg);pointer-events:none}
+.staple{position:absolute;width:44px;height:6px;background:linear-gradient(#bbb,#777);border-radius:2px;box-shadow:0 1px 0 #333;top:10px}
+.about .card{position:relative}
+.scrawl{position:relative;z-index:3;background:var(--paper);padding:2px 8px;font:400 clamp(20px,2.4vw,28px)/1.2 "Permanent Marker",cursive;color:var(--r);transform:rotate(-3deg);margin:22px 0 0;display:inline-block}
+footer{clip-path:var(--tornTop);margin-top:-18px;padding-top:calc(clamp(36px,5vw,80px) + 18px)}
+
+/* grunge poster layer */
+body{position:relative}
+.hero{background:var(--grain),radial-gradient(rgba(20,20,20,.18) .9px,transparent 1.2px) 0 0/5px 5px,var(--a)}
+.hero .txt p{box-shadow:5px 5px 0 var(--ink)}
+.drips{position:absolute;left:0;right:0;top:0;height:clamp(70px,10vw,140px);pointer-events:none;z-index:1}
+.drips svg{width:100%;height:100%;display:block}
+.bigword{position:absolute;z-index:0;left:-2vw;bottom:-.34em;font:400 clamp(80px,19vw,270px)/.8 "Rubik Dirt",sans-serif;color:var(--ink);white-space:nowrap;transform:rotate(-4deg);pointer-events:none;letter-spacing:-.02em}
+.edge{position:absolute;z-index:2;top:50%;font:700 13px "Courier Prime",monospace;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
+.edge.l{left:6px;transform:translate(-50%,-50%) rotate(-90deg) translateY(50%);transform-origin:center}
+.edge.l{left:10px;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}
+.edge.r{right:10px;writing-mode:vertical-rl;transform:translateY(-50%)}
+.edge b{background:var(--ink);color:var(--paper);padding:6px 2px}
+.reg{position:absolute;z-index:2;width:34px;height:34px;pointer-events:none}
+.reg svg{width:100%;height:100%}
+.about{background:var(--grain),radial-gradient(rgba(20,20,20,.16) .9px,transparent 1.2px) 0 0/5px 5px,var(--r)}
+#as{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#as i{position:absolute;width:22px;height:22px;background:var(--ink)}
+.tape span{animation:mq 46s linear infinite}
+.tape.red span{animation-duration:38s;animation-direction:reverse}
+@keyframes mq{to{transform:translateX(-50%)}}
+.ransom span{cursor:pointer;flex:none}
+.ransom i.w{display:inline-flex;gap:.04em;font-style:normal;margin-right:.22em;white-space:nowrap}
+/* playground */
+#ink{position:absolute;left:0;top:0;z-index:1;pointer-events:none;touch-action:none}
+body.draw #ink,body.stamp #ink{pointer-events:auto}
+body.draw{cursor:crosshair}body.stamp{cursor:copy}
+#stamps{position:absolute;left:0;top:0;width:100%;height:0;z-index:1}
+.stk.drag{pointer-events:auto;cursor:grab;touch-action:none}
+.stk.drag:active{cursor:grabbing}
+.tools{position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 24px);background:var(--ink);padding:8px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--r);transform:rotate(-1deg)}
+.tools button{min-height:44px;min-width:44px;padding:0 12px;border:2px solid var(--paper);background:var(--paper);color:var(--ink);font:400 14px "Archivo Black",sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--c)}
+.tools .sw{width:44px;padding:0;border-color:var(--paper)}
+.tools .sw[aria-pressed=true]{outline:3px solid var(--paper);outline-offset:-7px}
+.tools .tip{position:absolute;right:-3px;bottom:100%;margin:0 0 8px;background:var(--ink);color:var(--paper);font-size:13px;padding:4px 10px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+.maker .wrap{display:grid;gap:18px}
+.maker label{font:400 clamp(20px,2.4vw,28px) "Permanent Marker",cursive;color:var(--r)}
+.maker .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.maker input{font:700 18px "Courier Prime",monospace;min-height:48px;padding:0 14px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:5px 5px 0 var(--ink);flex:1 1 260px;max-width:560px}
+.maker input:focus-visible{outline:3px dashed var(--r);outline-offset:4px}
+#rout{font-size:clamp(46px,8vw,110px);min-height:1.2em}
+@media(max-width:900px){.edge,.reg{display:none}}
+#tOpen{display:inline-flex;align-items:center;background:var(--a)}
+.tools.shut>:not(#tOpen){display:none}
+.tools{flex-direction:column;align-items:flex-end}
+.tools .grp{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.tools .tip{display:none}}
+#fx{position:absolute;left:0;top:0;width:100%;height:0;z-index:1;pointer-events:none}
+.cf{position:absolute;display:block;pointer-events:none}
+.tp{height:30px;clip-path:polygon(0 10%,3% 0,30% 7%,60% 0,97% 6%,100% 0,98% 50%,100% 100%,70% 93%,40% 100%,4% 94%,0 100%,2% 50%)}
+.tp.mk{background:rgba(255,210,58,.75)}
+.tp.hz{background:repeating-linear-gradient(-45deg,#ffd23a 0 14px,#141414 14px 28px)}
+.lt{font-size:clamp(40px,5vw,60px);line-height:1}
+.lt span{display:inline-block;padding:.02em .1em .06em;box-shadow:.05em .05em 0 #141414}
+.caret{position:absolute;width:5px;height:56px;background:#e8261c;pointer-events:none;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.toast{position:fixed;z-index:40;left:50%;top:42%;translate:-50% -50%;rotate:-7deg;font:400 clamp(70px,14vw,180px)/1 "Permanent Marker",cursive;color:#e8261c;text-shadow:6px 6px 0 #141414;pointer-events:none;animation:toast 1.7s ease-out forwards}
+@keyframes toast{0%{scale:.4;opacity:0}15%{scale:1.1;opacity:1}75%{opacity:1}100%{scale:1;opacity:0}}
+.tape{cursor:pointer}.tape.rev span{animation-direction:reverse}.tape.red.rev span{animation-direction:normal}
+.ransom span{transition:scale .15s,rotate .15s}.ransom span:hover{scale:1.12;rotate:6deg}
+
+/* living ink, gravity, machine */
+#rd{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.inkhint{position:absolute;z-index:2;left:clamp(300px,40vw,560px);top:clamp(96px,9vw,130px);font:400 clamp(18px,2vw,24px)/1 "Permanent Marker",cursive;background:var(--paper);color:var(--ink);padding:4px 10px;transform:rotate(4deg);box-shadow:4px 4px 0 var(--ink);pointer-events:none}
+#phys{position:fixed;inset:0;z-index:1;touch-action:none;cursor:grab}
+#phys:active{cursor:grabbing}
+.pz{will-change:transform;box-sizing:border-box;overflow:visible;pointer-events:none}
+.pz svg{display:block}
+.geo{padding-bottom:0;background:var(--paper)}
+.geohead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:22px}
+.geohead .scrawl{margin:0}
+#geo{display:block;width:calc(100% + 2 * max(5vw,16px));margin-inline:calc(-1 * max(5vw,16px));height:clamp(340px,46vw,620px);border-block:4px solid var(--ink);cursor:pointer;touch-action:pan-y}
+@media(max-width:760px){.inkhint{top:auto;left:auto;bottom:90px;right:16px}}
+
+/* lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100%;color:var(--paper)}
+dialog::backdrop{background:rgba(20,20,20,.94)}
+.lb{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px;gap:12px}
+.lb header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb header b{font:400 24px "Abril Fatface",serif}
+.lb .stage{display:grid;place-items:center;min-height:0}
+.lb video,.lb img{max-height:100%;max-width:100%;object-fit:contain}
+.lb .bar{display:flex;justify-content:center;gap:12px}
+.lb .btn{box-shadow:5px 5px 0 var(--a)}
+
+@media(max-width:600px){nav{position:static}nav .links a{padding:10px 6px}}
+@media(max-width:760px){.hero .wrap,.about .wrap,.work,.work:nth-child(even){grid-template-columns:minmax(0,1fr)}.work:nth-child(even) .media{order:0}.stk.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){.btn:active,.sup:active{transform:none}.tape span,.caret,.toast{animation:none}.ransom span{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#top">YOLI</a><div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#machine">Machine</a><a href="#cut">Cut your own</a><a href="#contact">Contact</a><button class="sup" id="sup">Surprise me</button></div></div></nav>
+
+<header class="band hero" id="top">
+  <div class="drips" id="drips" aria-hidden="true"></div>
+  <div class="bigword" aria-hidden="true">REAL TIME</div>
+  <div class="edge l" aria-hidden="true"><b>YOLI ✕ VOL.1 ✕ REAL-TIME VISUALS ✕ 2026</b></div>
+  <div class="edge r" aria-hidden="true"><b>LIVE <span id="clock">00:00:00</span> ✕ THE INK IS ALIVE</b></div>
+  <span class="inkhint" aria-hidden="true">the ink is alive. touch it ↘</span>
+  <div class="reg" style="left:28px;top:96px" aria-hidden="true"></div><div class="reg" style="right:28px;top:96px" aria-hidden="true"></div>
+  <div class="reg" style="left:28px;bottom:28px" aria-hidden="true"></div><div class="reg" style="right:28px;bottom:28px" aria-hidden="true"></div>
+  <div class="wrap">
+  <div id="hs" aria-hidden="true"></div>
+  <div class="txt">
+    <h1 class="ransom" id="word" aria-label="Yoli"></h1>
+    <p>Real-time visuals built in TouchDesigner, and games built in Blender and three.js. Light, bodies, matter, paper and one rat, made live.</p>
+    <span class="scrawl">made live, not rendered ↓</span>
+    <div class="cta"><a class="btn fill" href="#work">See the work</a><a class="btn" href="https://www.behance.net/copabenz25c207">Behance</a><a class="btn" href="https://www.instagram.com/yoli__live_/">Instagram</a></div>
+  </div>
+  <div class="cut" style="--tape:4deg"><div class="in"><video id="hv" src="media/raymarch.mp4" poster="media/raymarch.jpg" muted loop playsinline autoplay preload="auto"></video></div><span class="lbl">'raymarch!'</span></div>
+</div></header>
+
+<div class="hazard" aria-hidden="true"></div>
+<div class="tape" aria-hidden="true" data-t="YOLI ✕ REAL TIME ✕ TOUCHDESIGNER ✕ NO PRE-RENDER ✕ "></div>
+
+<section class="band" id="work"><div class="wrap">
+  <div id="ws" aria-hidden="true"></div>
+  <h2 class="ransom small" id="wh" aria-label="The work"></h2>
+  <div id="list"></div>
+</div></section>
+
+<div class="hazard r" aria-hidden="true"></div>
+<div class="tape red" aria-hidden="true" data-t="LIGHT ✕ BODIES ✕ MATTER ✕ PAPER ✕ "></div>
+
+<section class="band geo" id="machine"><div class="wrap">
+  <div class="geohead"><h2 class="ransom small" id="gh" aria-label="Shape machine" style="margin:0"></h2><span class="scrawl">hover it. click it. it never sits still ↓</span><button class="btn" id="gShuffle">Rebuild</button></div>
+</div>
+  <canvas id="geo" aria-label="An animated grid of geometric tiles that rotate, flip and morph; hover to ripple it, click to rebuild it"></canvas>
+</section>
+
+<section class="band about" id="about"><div id="as" aria-hidden="true"></div><div class="wrap">
+  <h2 class="ransom small" id="ah" aria-label="About"></h2>
+  <div class="card"><span class="staple" style="left:24px;transform:rotate(-8deg)"></span><span class="staple" style="right:24px;transform:rotate(6deg)"></span>
+    <p>Yoli works in <span class="circ">real time</span>. Every piece here is live: TouchDesigner systems — a raymarched scene, a depth-camera performer, a physics simulation, an engine that lays out its own zine pages — captured straight from the screen, and a rat who plays a studio full of synths right in your browser.</p>
+    <p>More projects and process live on Behance and on <a href="https://www.instagram.com/yoli__live_/">Instagram @yoli__live_</a>.</p>
+  </div>
+</div></section>
+
+<section class="band maker" id="cut"><div class="wrap">
+  <h2 class="ransom small" id="mh" aria-label="Cut your own" style="margin:0"></h2>
+  <label for="rn">type it, I'll cut it out of magazines ↓</label>
+  <div class="row"><input id="rn" maxlength="40" value="see you at the show" autocomplete="off" spellcheck="false"><button class="btn fill" id="rshuf">Re-cut</button></div>
+  <div class="ransom" id="rout" aria-live="polite"></div>
+</div></section>
+
+<footer class="band" id="contact"><div class="wrap">
+  <div class="ransom" id="fw" aria-label="Yoli"></div>
+  <div class="contact">
+    <p class="scrawl" style="color:var(--c);margin:0 0 6px">say hi ↓</p>
+    <div class="row"><span class="k">email</span><a href="mailto:yolyee95@gmail.com">yolyee95@gmail.com</a><button class="cp" data-copy="yolyee95@gmail.com">Copy</button></div>
+    <div class="row"><span class="k">phone</span><a href="tel:8945936499">8945936499</a><button class="cp" data-copy="8945936499">Copy</button></div>
+    <div class="row"><span class="k">instagram</span><a href="https://www.instagram.com/yoli__live_/">@yoli__live_</a></div>
+    <div class="row"><span class="k">behance</span><a href="https://www.behance.net/copabenz25c207">behance.net/copabenz25c207</a></div>
+    <div class="row"><span class="k">itch.io</span><a href="https://yolyee.itch.io/rat-synth-jam">yolyee.itch.io</a></div>
+  </div>
+  <div class="marks"><span>Vol. 1 / 5 works</span><b>No. 001</b></div>
+</div></footer>
+
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="stamps" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
+<div class="tools shut" role="toolbar" aria-label="Play with the page">
+  <button id="tOpen" aria-expanded="false">Play with the page ✎</button>
+  <div class="grp"><button data-mode="draw" aria-pressed="false">Marker</button><button data-mode="spray" aria-pressed="false">Spray</button><button data-mode="tape" aria-pressed="false">Tape</button><button data-mode="letters" aria-pressed="false">Letters</button><button data-mode="stamp" aria-pressed="false">Stamp</button></div>
+  <div class="grp"><button class="sw" data-ink="#e8261c" aria-pressed="true" aria-label="Red ink" style="background:#e8261c"></button><button class="sw" data-ink="#141414" aria-pressed="false" aria-label="Black ink" style="background:#141414"></button><button class="sw" data-ink="#ffd23a" aria-pressed="false" aria-label="Yellow ink" style="background:#ffd23a"></button><button class="sw" data-ink="#1a9be6" aria-pressed="false" aria-label="Blue ink" style="background:#1a9be6"></button><button id="tUndo">Undo</button><button id="tClear">Clear</button></div>
+  <div class="grp"><button id="tScatter">Scatter</button><button id="tConf" aria-pressed="false">Confetti</button><button id="tXerox" aria-pressed="false">Photocopy</button><button id="tSound" aria-pressed="false">Sound</button><button id="tGrav" aria-pressed="false">Gravity</button></div>
+  <p class="tip" id="tip"></p>
+</div>
+
+<dialog id="lb"><div class="lb">
+  <header><b id="lbt"></b><button class="btn" id="lbx">Close</button></header>
+  <div class="stage" id="lbs"></div>
+  <div class="bar"><button class="btn" id="lbp">Previous</button><button class="btn" id="lbn">Next</button></div>
+</div></dialog>
+
+<script>
+{
+const WORKS = [
+  { id: 'raymarch', title: 'Raymarch', rest: ' render', shape: '', note: 'rays!!', specs: ['TouchDesigner', 'raymarching', '42 s', '16:9'],
+    text: 'A still life solved by rays: a reclining marble figure, a gold torus, a mirror sphere and a glowing orb on an endless checker floor, with point-cloud scans of a shrine and a mural drifting through.' },
+  { id: 'body', title: 'Depth', rest: ' body', shape: 'tall', note: 'body → dust', specs: ['TouchDesigner', 'depth camera', 'particles', '9:16'],
+    text: 'A performer read by a depth camera drives a figure in the scene. Its surface breaks into dust, molten noise and gold beads, cut against the raw depth feed it comes from.' },
+  { id: 'physics', title: 'Physics', rest: ' engine', shape: 'sq', note: 'gravity', specs: ['TouchDesigner', 'simulation', '22 s', '1:1'],
+    text: 'Thousands of grains poured over a small tabletop landscape, settling into moss, stones and posts under a simulated pull.' },
+  { id: 'engine', title: 'Generative', rest: ' composition engine', stills: ['comp_b', 'comp_a', 'comp_c'], note: 'it prints itself', specs: ['TouchDesigner', 'generative layout', 'typography', 'audio reactive'],
+    text: 'An engine that builds zine pages by itself: it reads an image library, scores layouts, cuts out and treats pictures, sets ransom-note type and graphic marks, and keeps evolving with sound. These pages came straight off its output.' },
+  { id: 'rat', title: 'Rat', rest: ' Synth Jam', game: true, stills: ['rat_day', 'rat_night'], captions: ['day', 'night show'], note: 'play him!', specs: ['browser game', 'rhythm', 'Blender', 'three.js', 'WebAudio'],
+    text: 'A lab-coat rat in big orange headphones runs between twenty instruments across a floor of tangled cables, hops onto milk crates and plays. Send him to the synths, play notes on your keyboard, start the beat, then drop the lights for a night show under fairy lights.',
+    keys: 'Z to , and A to K play notes · 1 to = picks gear · P starts the beat · L turns the lights down',
+    links: [['Play on itch.io', 'https://yolyee.itch.io/rat-synth-jam'], ['Play in browser', 'https://yolyee94.github.io/rat-synth-jam/']] }
+];
+const PAL = [
+  ['#ff4f87', '#3ec9c0', '#ffd23a', '#1a9be6'],
+  ['#1a9be6', '#ff4f87', '#ffd23a', '#3ec9c0'],
+  ['#c8692c', '#8fc3d6', '#ffd23a', '#ff4f87'],
+  ['#3ec9c0', '#ffd23a', '#ff4f87', '#7b5cff'],
+  ['#ffd23a', '#ff4f87', '#1a9be6', '#3ec9c0'],
+  ['#e8261c', '#ffd23a', '#ff4f87', '#141414'],
+  ['#ff4f87', '#e8261c', '#f7f0e3', '#3ec9c0']
+];
+const FONTS = ["'Abril Fatface',serif", "'Archivo Black',sans-serif", "'Oswald',sans-serif", "'Courier Prime',monospace", "'Pirata One',serif", "'Rubik Dirt',sans-serif", "'Permanent Marker',cursive"];
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const root = document.documentElement;
+
+function torn() {
+  const t = [], n = 26;
+  for (let i = 0; i <= n; i++) t.push(`${(i / n * 100).toFixed(1)}% ${R(0, 1.6).toFixed(2)}%`);
+  for (let i = 0; i <= n; i++) t.push(`${(100 - R(0, 1.4)).toFixed(2)}% ${(i / n * 100).toFixed(1)}%`);
+  for (let i = n; i >= 0; i--) t.push(`${(i / n * 100).toFixed(1)}% ${(100 - R(0, 2.4)).toFixed(2)}%`);
+  for (let i = n; i >= 0; i--) t.push(`${R(0, 1.4).toFixed(2)}% ${(i / n * 100).toFixed(1)}%`);
+  return `polygon(${t.join(',')})`;
+}
+
+function ransom(el, text) {
+  const cols = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', 'var(--ink)', '#fff'];
+  el.innerHTML = text.split(/\s+/).filter(Boolean).map(wd => '<i class="w">' + [...wd].map(ch => {
+    const bg = pick(cols), fg = bg === 'var(--ink)' ? pick(['var(--c)', 'var(--a)', '#fff']) : 'var(--ink)';
+    return `<span style="font-family:${pick(FONTS)};background:${bg};color:${fg};transform:rotate(${R(-8, 8).toFixed(1)}deg) translateY(${R(-.06, .06).toFixed(2)}em)">${esc(ch)}</span>`;
+  }).join('') + '</i>').join('');
+}
+
+const S = {
+  squig: c => `<svg viewBox="0 0 120 40"><path d="M4 20 Q18 2 32 20 T60 20 T88 20 T116 20" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/></svg>`,
+  zig: c => `<svg viewBox="0 0 120 30"><path d="M3 26 L18 4 L33 26 L48 4 L63 26 L78 4 L93 26 L108 4 L118 18" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/></svg>`,
+  dots: c => `<svg viewBox="0 0 100 100">${Array.from({ length: 25 }, (_, i) => `<circle cx="${10 + (i % 5) * 20}" cy="${10 + Math.floor(i / 5) * 20}" r="5" fill="${c}"/>`).join('')}</svg>`,
+  tri: c => `<svg viewBox="0 0 100 90"><path d="M50 4 L96 86 H4Z" fill="${c}" stroke="#141414" stroke-width="5"/></svg>`,
+  half: c => `<svg viewBox="0 0 100 52"><path d="M2 50 A48 48 0 0 1 98 50Z" fill="${c}" stroke="#141414" stroke-width="5"/></svg>`,
+  star: c => `<svg viewBox="0 0 100 100"><path d="M50 4 61 38 97 38 68 59 79 94 50 72 21 94 32 59 3 38 39 38Z" fill="${c}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  bolt: c => `<svg viewBox="0 0 60 100"><path d="M36 2 6 56 H28 L20 98 54 40 H32Z" fill="${c}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  ast: c => `<svg viewBox="0 0 100 100" stroke="${c}" stroke-width="9" stroke-linecap="round"><path d="M50 8V92M8 50H92M20 20 80 80M80 20 20 80"/></svg>`,
+  ring: c => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="14"/></svg>`,
+  pin: () => `<svg viewBox="0 0 200 50"><path d="M30 25 H180 M30 25 Q30 6 14 10 Q0 16 8 30 Q16 42 30 25 M40 38 H180" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round"/><rect x="168" y="12" width="30" height="34" rx="5" fill="#141414"/></svg>`
+};
+const P = {
+  xmark: () => `<svg viewBox="0 0 100 100" fill="none" stroke="#e8261c" stroke-width="9" stroke-linecap="round"><path d="M12 14 Q50 52 88 90M86 10 Q44 56 14 88"/></svg>`,
+  cross: () => `<svg viewBox="0 0 60 100" fill="none" stroke="#141414" stroke-width="10" stroke-linecap="square"><path d="M30 4V96M8 30H52"/></svg>`,
+  scrib: () => `<svg viewBox="0 0 120 80" fill="none" stroke="#e8261c" stroke-width="4" stroke-linecap="round"><path d="M14 44 C10 12 104 4 110 34 S60 78 18 58 S40 2 108 24"/></svg>`,
+  arrow: () => `<svg viewBox="0 0 120 60" fill="none" stroke="#e8261c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 44 Q50 6 104 30M86 12 L106 30 L82 44"/></svg>`,
+  splat: () => { let d = '<circle cx="50" cy="50" r="22"/>'; for (let i = 0; i < 16; i++) { const a = R(0, 6.28), r = R(20, 46); d += `<circle cx="${(50 + Math.cos(a) * r).toFixed(1)}" cy="${(50 + Math.sin(a) * r).toFixed(1)}" r="${R(1.5, 8).toFixed(1)}"/>`; } return `<svg viewBox="0 0 100 100" fill="#141414">${d}<path d="M44 66 Q46 90 48 98 Q50 90 52 66Z"/></svg>`; },
+  barcode: () => { let x = 0, d = ''; while (x < 116) { const w = pick([2, 2, 3, 5, 7]); if (Math.random() > .35) d += `<rect x="${x}" y="0" width="${w}" height="44"/>`; x += w + 2; } return `<svg viewBox="0 0 120 56" fill="#141414">${d}<text x="0" y="55" font-size="11" font-family="Courier Prime,monospace">01 5790 8782+33</text></svg>`; },
+  aim: () => `<svg viewBox="0 0 100 100" fill="none" stroke="#e8261c" stroke-width="4"><circle cx="50" cy="50" r="30"/><path d="M50 4V34M50 66V96M4 50H34M66 50H96"/></svg>`,
+  checker: () => `<svg viewBox="0 0 100 50" fill="#141414">${[0,2,5,7,8,10,13,15].map(i => `<rect x="${(i % 8) * 12.5}" y="${Math.floor(i / 8) * 25}" width="12.5" height="25"/>`).join('')}</svg>`,
+  burn: () => `<svg viewBox="0 0 100 100"><defs><radialGradient id="bh"><stop offset=".42" stop-color="#f7f0e3"/><stop offset=".5" stop-color="#2a1a0c"/><stop offset=".62" stop-color="#8a5a2b" stop-opacity=".7"/><stop offset="1" stop-color="#8a5a2b" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#bh)"/></svg>`
+};
+Object.assign(S, P);
+const KINDS = Object.keys(S);
+
+function stickers(host, n, box) {
+  const cols = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', '#141414'];
+  host.innerHTML = Array.from({ length: n }, (_, i) => {
+    const k = KINDS[(i + Math.floor(R(0, 99))) % KINDS.length], w = k === 'pin' ? R(120, 180) : R(48, 120);
+    const x = box[4] ? (i % 2 ? R(-7, 2) : R(93, 99)) : R(box[0], box[1]);
+    return `<div class="stk drag ${i % 2 || box[4] ? 'hide-s' : ''}" style="left:${x.toFixed(1)}%;top:${R(box[2], box[3]).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w * ({ squig: .3, zig: .3, pin: .3, arrow: .5, scrib: .66, barcode: .47, checker: .5, cross: 1.6 }[k] || 1)).toFixed(0)}px;transform:rotate(${R(-30, 30).toFixed(0)}deg)">${S[k](pick(cols))}</div>`;
+  }).join('');
+}
+
+function renderWorks() {
+  const hl = ['var(--c)', 'var(--a)', 'var(--b)', 'var(--d)'];
+  $('list').innerHTML = WORKS.map((w, i) => {
+    const media = w.game
+      ? `<div class="shots">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 9 - 4}deg"><div class="in"><img src="media/${s}.jpg" alt="${w.title}${w.rest}, ${w.captions[j]}"></div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open ${w.captions[j]} screenshot full screen"></button><span class="lbl">'${w.captions[j]}!'</span></div>`).join('')}</div>`
+      : w.stills
+      ? `<div class="pages">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 7 - 6}deg"><div class="in"><img src="media/${s}.jpg" alt="Generated page ${j + 1}"></div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open page ${j + 1} full screen"></button></div>`).join('')}</div>`
+      : `<div class="cut ${w.shape}" style="--tape:${i * 5 - 5}deg"><div class="in"><video id="v${i}" data-v src="media/${w.id}.mp4" poster="media/${w.id}.jpg" muted loop playsinline preload="metadata"></video></div><button class="play" data-i="${i}" aria-label="Open ${w.title}${w.rest} full screen"></button><span class="lbl">'${w.id}!'</span></div>`;
+    return `<article class="work" style="--hl:${hl[i % 4]}"><div class="media">${media}</div>
+      <div><span class="note">${w.note}</span><h3 style="--hl:${hl[i % 4]}"><b>${w.title}</b>${w.rest}</h3><div class="specs">${w.specs.map(s => `<span>${s}</span>`).join('')}</div><p>${w.text}</p>${w.keys ? `<p style="font-size:15px">${w.keys}</p>` : ''}${w.links ? `<div class="acts">${w.links.map((l, k) => `<a class="btn ${k ? '' : 'fill'}" href="${l[1]}">${l[0]}</a>`).join('')}</div>` : `<button class="btn" data-i="${i}">${w.stills ? 'Flip the pages' : 'Watch full screen'}</button>`}</div></article>`;
+  }).join('');
+}
+
+function tornAll() { document.querySelectorAll('.cut .in').forEach(e => e.style.setProperty('--torn', torn())); }
+
+function remix(first) {
+  const p = first ? PAL[0] : pick(PAL);
+  ['--a', '--b', '--c', '--d'].forEach((k, i) => root.style.setProperty(k, p[i]));
+  ransom($('word'), 'YOLI'); ransom($('fw'), 'YOLI'); ransom($('wh'), 'THE WORK'); ransom($('ah'), 'ABOUT'); ransom($('mh'), 'CUT YOUR OWN'); ransom($('gh'), 'SHAPE MACHINE');
+  ransom($('rout'), $('rn').value || ' ');
+  drips(); pixels();
+  stickers($('hs'), 13, [-2, 96, -2, 92]);
+  stickers($('ws'), 14, [0, 0, 2, 96, 1]);
+  tornAll();
+  document.querySelectorAll('.tape').forEach(t => t.innerHTML = `<span>${t.dataset.t.repeat(8)}</span>`);
+  const tt = []; for (let i = 0; i <= 40; i++) tt.push(`${(i * 2.5).toFixed(1)}% ${R(0, 14).toFixed(1)}px`);
+  document.querySelector('footer').style.setProperty('--tornTop', `polygon(${tt.join(',')},100% 100%,0 100%)`);
+}
+
+function drips() {
+  let d = 'M0 0H1200V18', x = 1200;
+  while (x > 0) { const w = R(10, 34), L = R(10, 120), g = R(14, 70); x -= g; d += `L${x.toFixed(0)} 18`; if (Math.random() > .35) { d += `L${x.toFixed(0)} ${(18 + L).toFixed(0)}a${(w / 2).toFixed(1)} ${(w / 2).toFixed(1)} 0 0 1 ${(-w).toFixed(1)} 0V18`; x -= w; } }
+  $('drips').innerHTML = `<svg viewBox="0 0 1200 140" preserveAspectRatio="xMidYMin slice"><path d="${d}L0 18Z" fill="#141414"/></svg>`;
+}
+function pixels() {
+  const sq = [], cl = (cx, cy, n) => { for (let k = 0; k < n; k++) sq.push(`<i style="${cx}:${Math.floor(R(0, 7)) * 22}px;${cy}:${Math.floor(R(0, 6)) * 22}px"></i>`); };
+  cl('right', 'top', 16); cl('left', 'bottom', 12);
+  $('as').innerHTML = sq.join('');
+}
+document.querySelectorAll('.reg').forEach(r => r.innerHTML = '<svg viewBox="0 0 34 34" fill="none" stroke="#141414" stroke-width="2"><circle cx="17" cy="17" r="9"/><path d="M17 0V34M0 17H34"/></svg>');
+
+renderWorks();
+remix(true);
+
+/* live page clock (in the margin, never on the work) */
+{ const t0 = Date.now(); setInterval(() => { const s3 = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = [Math.floor(s3 / 3600), Math.floor(s3 / 60) % 60, s3 % 60].map(n => String(n).padStart(2, '0')).join(':'); }, 1000); }
+
+/* ransom letters: click one to re-cut it */
+document.addEventListener('click', e => {
+  const sp = e.target.closest('.ransom span'); if (!sp || !sp.textContent.trim()) return;
+  const tmp = document.createElement('div'); ransom(tmp, sp.textContent); sp.replaceWith(tmp.querySelector('span'));
+});
+
+/* cut your own */
+$('rn').addEventListener('input', () => { ransom($('rout'), $('rn').value || ' '); snap(); });
+$('rshuf').onclick = () => ransom($('rout'), $('rn').value || ' ');
+
+/* playground: marker, spray, tape, letters, stamps, stickers, sound */
+const cv = $('ink'), cx = cv.getContext('2d'), layer = $('stamps'), fx = $('fx');
+const H = { squig: .3, zig: .3, pin: .3, arrow: .5, scrib: .66, barcode: .47, checker: .5, cross: 1.6 };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode = '', inkCol = '#e8261c', strokes = [], items = [], hist = [], cur2 = null, sprayT = 0, tapeDraft = null, caret = null;
+let sound = false, confetti = false, xerox = null, keyBuf = '';
+
+function sizeInk() {
+  const w = document.documentElement.scrollWidth, h = Math.min(document.documentElement.scrollHeight, 16000);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.style.width = w + 'px'; cv.style.height = h + 'px'; redraw(); }
+}
+const rnd = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+function line(st, from = 0) {
+  const p = st.p; if (!p || !p.length) return;
+  cx.fillStyle = cx.strokeStyle = st.c; cx.lineCap = cx.lineJoin = 'round';
+  if (st.y === 'spray') {
+    cx.globalAlpha = .75;
+    for (let k = from; k < p.length; k++) for (let j = 0; j < 16; j++) { const a = rnd(k * 31 + j) * 6.283, r = (rnd(k * 17 + j * 3) ** 1.7) * 24; cx.fillRect(p[k][0] + Math.cos(a) * r, p[k][1] + Math.sin(a) * r, 1.8, 1.8); }
+    cx.globalAlpha = 1; return;
+  }
+  cx.globalAlpha = .88;
+  for (let k = Math.max(1, from); k < p.length; k++) { cx.lineWidth = st.w * (0.75 + 0.5 * ((k * 7919) % 13) / 13); cx.beginPath(); cx.moveTo(p[k - 1][0], p[k - 1][1]); cx.lineTo(p[k][0], p[k][1]); cx.stroke(); }
+  cx.globalAlpha = 1;
+}
+function redraw() { cx.clearRect(0, 0, cv.width, cv.height); strokes.forEach(st => line(st)); }
+new ResizeObserver(sizeInk).observe(document.body);
+
+/* sound: everything is synthesized, nothing loads */
+let ac = null, nb = null, loop = null, lg = null;
+function audio() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return ac;
+}
+function burst(f, q, dur, gain, type = 'bandpass', t0 = 0, f2) {
+  const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0;
+  s.buffer = nb; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur); b.Q.value = q;
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(b).connect(g).connect(ac.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+}
+function sfx(k) {
+  if (!sound || !ac) return;
+  if (ac.state === 'suspended') ac.resume();
+  if (k === 'snip') { burst(5200, 4, .05, .5); burst(6400, 4, .05, .45, 'bandpass', .07); }
+  else if (k === 'thud') { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .18); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); burst(1800, 1, .06, .3); }
+  else if (k === 'rip') burst(700, 1.5, .35, .5, 'bandpass', 0, 4200);
+  else if (k === 'clack') burst(2600, 6, .035, .7);
+  else if (k === 'riot') for (let i = 0; i < 9; i++) burst(R(200, 3200), 2, .14, .45, 'bandpass', i * .06);
+}
+function hum(kind) {
+  if (!sound || !ac) return;
+  if (!kind) { if (loop) { loop.stop(); loop = null; lg = null; } return; }
+  if (loop) return;
+  loop = ac.createBufferSource(); loop.buffer = nb; loop.loop = true;
+  const b = ac.createBiquadFilter(); b.type = kind === 'spray' ? 'highpass' : 'bandpass'; b.frequency.value = kind === 'spray' ? 3200 : 1300; b.Q.value = kind === 'spray' ? .7 : 2.5;
+  lg = ac.createGain(); lg.gain.value = kind === 'spray' ? .16 : 0; loop.connect(b).connect(lg).connect(ac.destination); loop.start();
+}
+const humLevel = v => { if (lg) lg.gain.setTargetAtTime(v, ac.currentTime, .03); };
+
+/* modes */
+const TIPS = { draw: 'Scribble on the paper.', spray: 'Hold and drag to spray paint.', tape: 'Drag across the paper to lay tape.', letters: 'Click the paper, then type. Enter = new line.', stamp: 'Click the paper to stamp.',
+  '': 'Drag & double-click stickers · click letters and tapes · psst: type punk' };
+function setMode(m) {
+  mode = m && mode !== m ? m : '';
+  document.body.classList.toggle('draw', mode === 'draw' || mode === 'spray' || mode === 'tape');
+  document.body.classList.toggle('stamp', mode === 'stamp' || mode === 'letters');
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  if (mode !== 'letters' && caret) { caret.el.remove(); caret = null; }
+  $('tip').textContent = TIPS[mode];
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('.sw').forEach(b => b.onclick = () => { inkCol = b.dataset.ink; document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); if (mode !== 'draw' && mode !== 'spray') setMode('draw'); });
+$('tOpen').onclick = () => { const t = $('tOpen').parentElement, shut = t.classList.toggle('shut'); $('tOpen').setAttribute('aria-expanded', !shut); $('tOpen').textContent = shut ? 'Play with the page ✎' : 'Hide tools'; if (shut) setMode(''); };
+setMode('');
+
+/* items: stamps, tape strips and stuck-on letters, all draggable */
+function makeEl(it) {
+  const d = document.createElement('div'); d.className = 'stk drag';
+  d.style.left = it.l + 'px'; d.style.top = it.t + 'px';
+  if (it.w) d.style.width = it.w + 'px'; if (it.h) d.style.height = it.h + 'px';
+  d.style.transform = `rotate(${it.r || 0}deg)`; d.style.rotate = (it.sp || 0) + 'deg';
+  if (it.kind === 'stk') d.innerHTML = S[it.k](it.c);
+  else if (it.kind === 'tape') d.classList.add('tp', it.v ? 'hz' : 'mk');
+  else { const tmp = document.createElement('div'); ransom(tmp, it.ch); d.classList.add('lt'); const sp = tmp.querySelector('span'); sp && d.appendChild(sp); }
+  layer.appendChild(d); it.el = d; return d;
+}
+function addItem(it) {
+  if (it.kind === 'stk' && !S[it.k]) return;
+  if (items.length >= 160) { const old = items.shift(); old.el.remove(); }
+  items.push(it); makeEl(it); hist.push('i'); snap(); return it;
+}
+const stampAt = (x, y) => { const k = pick(KINDS), w = Math.round(R(50, 110)), h = Math.round(w * (H[k] || 1)); return addItem({ kind: 'stk', k, c: pick(['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', '#141414', '#e8261c']), w, h, l: x - w / 2, t: y - h / 2, r: Math.round(R(-35, 35)), sp: 0 }); };
+function tapeGeom(it, x0, y0, x1, y1) { const len = Math.max(30, Math.hypot(x1 - x0, y1 - y0)); it.w = Math.round(len); it.h = 30; it.l = (x0 + x1) / 2 - len / 2; it.t = (y0 + y1) / 2 - 15; it.r = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI; }
+
+cv.addEventListener('pointerdown', e => {
+  const x = e.pageX, y = e.pageY;
+  if (mode === 'draw' || mode === 'spray') {
+    cv.setPointerCapture(e.pointerId);
+    cur2 = { y: mode === 'spray' ? 'spray' : 'pen', c: inkCol, w: 6, p: [[x, y]] }; strokes.push(cur2); hist.push('s');
+    hum(mode === 'spray' ? 'spray' : 'pen');
+    if (mode === 'spray') { line(cur2, 0); sprayT = setInterval(() => { if (!cur2) return; const q = cur2.p[cur2.p.length - 1]; cur2.p.push([q[0], q[1]]); line(cur2, cur2.p.length - 1); }, 40); }
+  } else if (mode === 'stamp') { stampAt(x, y); sfx('thud'); }
+  else if (mode === 'tape') { cv.setPointerCapture(e.pointerId); tapeDraft = { kind: 'tape', v: Math.random() > .5 ? 1 : 0, x0: x, y0: y, sp: 0 }; tapeGeom(tapeDraft, x, y, x + 1, y); makeEl(tapeDraft); }
+  else if (mode === 'letters') {
+    if (!caret) { const el = document.createElement('div'); el.className = 'caret'; layer.appendChild(el); caret = { el }; }
+    caret.x = caret.x0 = x; caret.y = y - 28; caret.el.style.left = x + 'px'; caret.el.style.top = caret.y + 'px';
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const x = e.pageX, y = e.pageY;
+  if (cur2) {
+    const q = cur2.p[cur2.p.length - 1], dd = Math.hypot(x - q[0], y - q[1]); if (dd < 3) return;
+    cur2.p.push([x, y]); line(cur2, cur2.p.length - (cur2.y === 'spray' ? 1 : 1)); if (cur2.y === 'pen') humLevel(Math.min(.35, dd / 60));
+  } else if (tapeDraft) { tapeGeom(tapeDraft, tapeDraft.x0, tapeDraft.y0, x, y); const d = tapeDraft.el; d.style.left = tapeDraft.l + 'px'; d.style.top = tapeDraft.t + 'px'; d.style.width = tapeDraft.w + 'px'; d.style.transform = `rotate(${tapeDraft.r}deg)`; }
+});
+function endPtr() {
+  if (cur2) { cur2 = null; clearInterval(sprayT); hum(''); snap(); }
+  if (tapeDraft) { const td = tapeDraft; tapeDraft = null; td.el.remove(); if (td.w > 34) { delete td.x0; delete td.y0; addItem(td); sfx('rip'); } }
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+
+/* letters: type onto the paper */
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('lb').open;
+  if (mode === 'letters' && caret && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === 'Enter') { e.preventDefault(); caret.x = caret.x0; caret.y += 66; }
+    else if (e.key === 'Backspace') { e.preventDefault(); const last = items[items.length - 1]; if (last && last.kind === 'let' && hist[hist.length - 1] === 'i') { items.pop(); hist.pop(); last.el.remove(); caret.x = last.l; snap(); } }
+    else if (e.key === ' ') { e.preventDefault(); caret.x += 26; }
+    else if (e.key.length === 1) { e.preventDefault(); const it = addItem({ kind: 'let', ch: e.key, l: caret.x, t: caret.y, r: Math.round(R(-8, 8)), sp: 0 }); caret.x += (it ? it.el.offsetWidth : 40) + 3; sfx('clack'); }
+    caret.el.style.left = caret.x + 'px'; caret.el.style.top = caret.y + 'px'; return;
+  }
+  if (typing || e.key.length !== 1) return;
+  keyBuf = (keyBuf + e.key.toLowerCase()).slice(-4);
+  if (keyBuf === 'punk') { keyBuf = ''; riot(); }
+});
+
+$('tUndo').onclick = () => { const h = hist.pop(); if (h === 's') { strokes.pop(); redraw(); } else if (h === 'i') { const it = items.pop(); it && it.el.remove(); } snap(); };
+$('tClear').onclick = () => { strokes = []; items.forEach(it => it.el.remove()); items = []; hist = []; redraw(); snap(); };
+
+/* drag, double-click to spin */
+let dragEl = null, dx = 0, dy = 0;
+document.addEventListener('pointerdown', e => {
+  const st = e.target.closest('.stk.drag'); if (!st) return;
+  e.preventDefault(); dragEl = st; st.style.transition = '';
+  const r2 = st.getBoundingClientRect(), pr = st.offsetParent.getBoundingClientRect();
+  st.style.left = (r2.left - pr.left + (r2.width - st.offsetWidth) / 2) + 'px'; st.style.top = (r2.top - pr.top + (r2.height - st.offsetHeight) / 2) + 'px';
+  dx = e.clientX - parseFloat(st.style.left); dy = e.clientY - parseFloat(st.style.top); st.setPointerCapture(e.pointerId); st.style.zIndex = 3;
+});
+document.addEventListener('pointermove', e => { if (!dragEl) return; dragEl.style.left = (e.clientX - dx) + 'px'; dragEl.style.top = (e.clientY - dy) + 'px'; });
+const sync = el => { const it = items.find(t => t.el === el); if (it) { it.l = parseFloat(el.style.left); it.t = parseFloat(el.style.top); it.sp = parseFloat(el.style.rotate) || 0; } };
+document.addEventListener('pointerup', () => { if (!dragEl) return; sync(dragEl); dragEl = null; snap(); });
+document.addEventListener('dblclick', e => {
+  const st = e.target.closest('.stk.drag'); if (!st) return;
+  st.style.transition = still ? '' : 'rotate .35s cubic-bezier(.3,1.6,.5,1)'; st.style.rotate = ((parseFloat(st.style.rotate) || 0) + 45) + 'deg'; sync(st); snap(); sfx('snip');
+});
+
+/* scatter every sticker */
+$('tScatter').onclick = () => {
+  document.querySelectorAll('.stk.drag').forEach(el => {
+    const mine = el.parentElement === layer, par = el.offsetParent; if (!par) return;
+    const W = par.clientWidth, Hh = mine ? innerHeight : par.clientHeight, top0 = mine ? scrollY : 0;
+    el.style.transition = still ? '' : 'left .7s cubic-bezier(.2,1.4,.4,1),top .7s cubic-bezier(.2,1.4,.4,1)';
+    el.style.left = R(0, Math.max(0, W - el.offsetWidth)) + 'px'; el.style.top = (top0 + R(0, Math.max(0, Hh - el.offsetHeight))) + 'px'; sync(el);
+  });
+  snap(); sfx('riot');
+};
+
+/* confetti trail */
+let lastC = 0;
+$('tConf').onclick = () => { confetti = !confetti; $('tConf').setAttribute('aria-pressed', confetti); };
+document.addEventListener('pointermove', e => {
+  if (!confetti || still || e.timeStamp - lastC < 32) return; lastC = e.timeStamp;
+  const c = document.createElement('i'), sz = R(7, 15), sh = pick(['50%', '0', 'tri', 'bar']);
+  c.className = 'cf'; c.style.cssText = `left:${e.pageX}px;top:${e.pageY}px;width:${sh === 'bar' ? sz * 2.2 : sz}px;height:${sh === 'bar' ? sz / 2.5 : sz}px;background:${pick(['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', '#141414', '#e8261c'])};${sh === 'tri' ? 'clip-path:polygon(50% 0,100% 100%,0 100%)' : 'border-radius:' + sh}`;
+  fx.appendChild(c);
+  c.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: `translate(${R(-60, 60)}px,${R(40, 140)}px) rotate(${R(-400, 400)}deg)`, opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => c.remove();
+});
+
+/* photocopy mode: the site goes black, white and red; the work keeps its colour */
+const VARS = ['--a', '--b', '--c', '--d'];
+function setXerox(on) {
+  if (on && !xerox) { xerox = VARS.map(k => root.style.getPropertyValue(k)); ['#ffffff', '#cfcac0', '#e2ddd2', '#3a3a3a'].forEach((v, i) => root.style.setProperty(VARS[i], v)); }
+  else if (!on && xerox) { xerox.forEach((v, i) => root.style.setProperty(VARS[i], v)); xerox = null; }
+  $('tXerox').setAttribute('aria-pressed', !!xerox);
+}
+$('tXerox').onclick = () => { setXerox(!xerox); sfx('clack'); };
+$('sup').addEventListener('click', () => setXerox(false), true);
+
+/* sound toggle */
+$('tSound').onclick = () => { try { audio(); ac.resume(); sound = !sound; } catch { sound = false; } $('tSound').setAttribute('aria-pressed', sound); sfx('snip'); };
+
+/* click a tape to flip it */
+document.querySelectorAll('.tape').forEach(t => t.addEventListener('click', () => { t.classList.toggle('rev'); const sp = t.querySelector('span'); if (sp) sp.style.animationDuration = R(9, 40).toFixed(0) + 's'; sfx('rip'); }));
+
+/* secret: type punk */
+function riot() {
+  setXerox(false);
+  ['#e8261c', '#ff4f87', '#141414', '#f7f0e3'].forEach((v, i) => root.style.setProperty(VARS[i], v));
+  for (let i = 0; i < 26; i++) {
+    const it = stampAt(R(40, innerWidth - 40), scrollY + R(60, innerHeight - 60));
+    if (it && !still) it.el.animate([{ translate: `0 ${-innerHeight}px`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: R(500, 1100), easing: 'cubic-bezier(.3,1.3,.5,1)' });
+  }
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = 'PUNK!!'; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1700); sfx('riot');
+}
+
+/* re-cut letters make a snip */
+document.addEventListener('click', e => { if (e.target.closest('.ransom span')) sfx('snip'); });
+
+/* ===== living ink: Gray-Scott reaction-diffusion behind the hero ===== */
+let rd = null;
+{
+  const host = document.querySelector('.hero'), c = document.createElement('canvas');
+  c.id = 'rd'; c.setAttribute('aria-hidden', 'true'); host.prepend(c);
+  let gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false }), gl2 = !!gl, half = null;
+  if (gl && !gl.getExtension('EXT_color_buffer_float')) gl = null, gl2 = false;
+  if (!gl) { gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false }); if (gl) { half = gl.getExtension('OES_texture_half_float'); gl.getExtension('EXT_color_buffer_half_float'); if (!half) gl = null; } }
+  if (gl) {
+    const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const SIM = `precision highp float;uniform sampler2D s;uniform vec2 px;uniform vec4 brush;uniform float f,k;varying vec2 uv;
+      vec2 T(vec2 o){return texture2D(s,uv+o*px).rg;}
+      void main(){vec2 c=T(vec2(0.));
+        vec2 l=-c+.2*(T(vec2(1.,0.))+T(vec2(-1.,0.))+T(vec2(0.,1.))+T(vec2(0.,-1.)))+.05*(T(vec2(1.))+T(vec2(-1.))+T(vec2(1.,-1.))+T(vec2(-1.,1.)));
+        float u=c.r,v=c.g,r=u*v*v;
+        vec2 n=clamp(c+vec2(l.r-r+f*(1.-u),.5*l.g+r-(f+k)*v),0.,1.);
+        vec2 d=(uv-brush.xy)/px;if(brush.w>0.&&dot(d,d)<brush.z*brush.z)n=vec2(.3,.9);
+        gl_FragColor=vec4(n,0.,1.);}`;
+    const INIT = `precision highp float;uniform vec2 res;uniform float seed;varying vec2 uv;
+      float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7))+seed)*43758.5453);}
+      void main(){vec2 g=floor(uv*res/7.);float v=step(.985,h(g));gl_FragColor=vec4(1.-v*.5,v*.9,0.,1.);}`;
+    const DRAW = `precision highp float;uniform sampler2D s;uniform vec2 sz;uniform vec3 ink;varying vec2 uv;
+      float V(vec2 q){vec2 t=q*sz-.5;vec2 i=floor(t),f=fract(t);
+        float a=texture2D(s,(i+.5)/sz).g,b=texture2D(s,(i+vec2(1.5,.5))/sz).g,c=texture2D(s,(i+vec2(.5,1.5))/sz).g,d=texture2D(s,(i+1.5)/sz).g;
+        return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+      void main(){float v=V(uv);float a=smoothstep(.2,.3,v);
+        vec2 cell=fract(gl_FragCoord.xy/6.)-.5;float rr=smoothstep(.06,.22,v)*.5;
+        a=max(a,(1.-smoothstep(rr-.07,rr,length(cell)))*.85);
+        gl_FragColor=vec4(ink,a*.93);}`;
+    const sh = (t, src) => { const s2 = gl.createShader(t); gl.shaderSource(s2, src); gl.compileShader(s2); return s2; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null; };
+    const pSim = prog(SIM), pInit = prog(INIT), pDraw = prog(DRAW);
+    if (pSim && pInit && pDraw) {
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const U = (p, n) => gl.getUniformLocation(p, n);
+      let W = 0, Hh = 0, sw = 0, shh = 0, tex = [], fbo = [], ping = 0, live = true, brush = [0, 0, 0, 0], params = [.055, .062], raf = 0;
+      const PRESETS = [[.055, .062], [.029, .057], [.039, .058], [.026, .051], [.034, .0618], [.022, .051]];
+      const mkTex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        if (gl2) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, sw, shh, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, shh, 0, gl.RGBA, half.HALF_FLOAT_OES, null);
+        for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+        const f2 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return [t, f2]; };
+      const ok = () => gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      function resize() {
+        const w = host.clientWidth, h = host.clientHeight; if (Math.abs(w - W) < 40 && Math.abs(h - Hh) < 40 && tex.length) return;
+        W = w; Hh = h; c.width = w; c.height = h; sw = Math.max(64, Math.round(w / 3)); shh = Math.max(64, Math.round(h / 3));
+        tex.forEach(t => gl.deleteTexture(t)); fbo.forEach(f2 => gl.deleteFramebuffer(f2)); tex = []; fbo = [];
+        for (let i = 0; i < 2; i++) { const [t, f2] = mkTex(); tex.push(t); fbo.push(f2); }
+        if (!ok()) { live = false; c.remove(); return; }
+        gl.useProgram(pInit); gl.uniform2f(U(pInit, 'res'), sw, shh); gl.uniform1f(U(pInit, 'seed'), Math.random() * 99);
+        for (let i = 0; i < 2; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[i]); gl.viewport(0, 0, sw, shh); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        ping = 0; steps(still ? 2400 : 300); draw();
+      }
+      function steps(n) {
+        gl.useProgram(pSim); gl.uniform2f(U(pSim, 'px'), 1 / sw, 1 / shh); gl.uniform1f(U(pSim, 'f'), params[0]); gl.uniform1f(U(pSim, 'k'), params[1]); gl.viewport(0, 0, sw, shh);
+        for (let i = 0; i < n; i++) {
+          gl.uniform4f(U(pSim, 'brush'), brush[0], brush[1], brush[2], i === 0 ? brush[3] : 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[1 - ping]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[ping]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ping = 1 - ping;
+        }
+        brush[3] = 0;
+      }
+      function draw() {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(pDraw); gl.uniform2f(U(pDraw, 'sz'), sw, shh); gl.uniform3f(U(pDraw, 'ink'), .08, .08, .08); gl.bindTexture(gl.TEXTURE_2D, tex[ping]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disable(gl.BLEND);
+      }
+      let vis = true;
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
+      function loop() { raf = requestAnimationFrame(loop); if (!live || !vis || document.hidden || still) return; steps(10); draw(); }
+      const feed = (e, big) => { const r = host.getBoundingClientRect(); brush = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height, big ? 16 : 5, 1]; if (still) { steps(big ? 600 : 120); draw(); } };
+      host.addEventListener('pointermove', e => feed(e, false));
+      host.addEventListener('pointerdown', e => { if (!e.target.closest('a,button,.cut,.ransom,.txt p,.stk')) { feed(e, true); sfx('thud'); } });
+      new ResizeObserver(() => resize()).observe(host);
+      resize(); loop();
+      rd = { preset() { params = pick(PRESETS); }, splash(x, y) { brush = [x, y, 20, 1]; } };
+      $('sup').addEventListener('click', () => rd.preset());
+    }
+  }
+}
+
+/* ===== the page is a synth: letters play notes when Sound is on ===== */
+const SCALE = [0, 3, 5, 7, 10];
+let lastNote = 0;
+function note(ch, vel = 1) {
+  if (!sound || !ac) return; const now = performance.now(); if (now - lastNote < 55) return; lastNote = now;
+  const i = (String(ch).toUpperCase().charCodeAt(0) * 7) % 15, st = 12 * Math.floor(i / 5) + SCALE[i % 5], fq = 110 * 2 ** (st / 12), t = ac.currentTime;
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), ws = ac.createWaveShaper(), lp = ac.createBiquadFilter(), g = ac.createGain();
+  o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = fq; o2.frequency.value = fq * 1.006;
+  const cv2 = new Float32Array(256); for (let k = 0; k < 256; k++) { const x = k / 128 - 1; cv2[k] = Math.tanh(x * 3.2); } ws.curve = cv2;
+  lp.type = 'lowpass'; lp.Q.value = 7; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(380, t + .3);
+  g.gain.setValueAtTime(.16 * vel, t); g.gain.exponentialRampToValueAtTime(.001, t + .38);
+  o1.connect(ws); o2.connect(ws); ws.connect(lp).connect(g).connect(ac.destination); o1.start(t); o2.start(t); o1.stop(t + .4); o2.stop(t + .4);
+}
+document.addEventListener('pointerover', e => { const sp = e.target.closest('.ransom span, .lt span, .pz.rl'); if (sp && sp.textContent.trim()) note(sp.textContent.trim()); });
+document.addEventListener('keydown', e => { if (mode === 'letters' && e.key.length === 1 && e.key !== ' ' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { lastNote = 0; note(e.key); } });
+let lastKnock = 0;
+function knock(v, area) {
+  if (!sound || !ac) return; const now = performance.now(); if (now - lastKnock < 28) return; lastKnock = now;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), fq = Math.min(900, 60 + 5200 / Math.sqrt(area || 900));
+  o.type = 'triangle'; o.frequency.setValueAtTime(fq * 1.8, t); o.frequency.exponentialRampToValueAtTime(fq, t + .06);
+  g.gain.setValueAtTime(Math.min(.45, v / 25), t); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); burst(2400, 1.2, .04, Math.min(.25, v / 40));
+}
+
+/* ===== gravity: the page breaks and falls ===== */
+let G = null;
+function loadMatter() {
+  if (window.Matter) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+}
+const COPY = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'color', 'backgroundColor', 'backgroundImage', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'boxShadow', 'textShadow', 'letterSpacing', 'borderRadius', 'clipPath', 'whiteSpace', 'textAlign'];
+function angleOf(el) {
+  const cs = getComputedStyle(el), m = cs.transform; let a = 0;
+  if (m && m !== 'none') { const v = m.match(/-?[\d.e]+/g).map(Number); a = Math.atan2(v[1], v[0]); }
+  const r = parseFloat(cs.rotate); if (r) a += r * Math.PI / 180; return a;
+}
+async function gravityOn() {
+  $('tip').textContent = 'Loading physics…';
+  try { await loadMatter(); } catch { $('tip').textContent = 'Gravity needs an internet connection.'; return; }
+  if (G) return;
+  const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Events, Query } = Matter;
+  const eng = Engine.create(); eng.gravity.y = 1.1;
+  const lay = document.createElement('div'); lay.id = 'phys'; document.body.appendChild(lay);
+  const W = innerWidth, Hh = innerHeight, pieces = [], hidden = [];
+  const els = [...document.querySelectorAll('.stk.drag, .ransom span, .specs span, .note, .cut .lbl, .scrawl, .lt')].filter(el => !el.closest('.tools,#phys,.lt') || el.classList.contains('lt'));
+  for (const el of els) {
+    if (pieces.length >= 140) break;
+    const r = el.getBoundingClientRect(); if (r.width < 4 || r.bottom < 0 || r.top > Hh || r.right < 0 || r.left > W || getComputedStyle(el).visibility === 'hidden') continue;
+    const w = el.offsetWidth || r.width, h = el.offsetHeight || r.height, cl = el.cloneNode(true), cs = getComputedStyle(el);
+    cl.removeAttribute('id'); cl.className = 'pz' + (el.matches('.ransom span, .lt') ? ' rl' : ''); COPY.forEach(k => cl.style[k] = cs[k]);
+    Object.assign(cl.style, { position: 'absolute', left: '0', top: '0', margin: '0', width: w + 'px', height: h + 'px', rotate: '0deg', scale: '1', translate: 'none', transition: 'none', display: 'block', zIndex: '' });
+    cl.querySelectorAll('svg').forEach(s => { s.style.width = '100%'; s.style.height = '100%'; s.style.display = 'block'; s.style.overflow = 'visible'; });
+    lay.appendChild(cl);
+    const b = Bodies.rectangle(r.left + r.width / 2, r.top + r.height / 2, Math.max(w, 10), Math.max(h, 10), { angle: angleOf(el), restitution: .38, friction: .35, frictionAir: .012, chamfer: { radius: 3 } });
+    Body.setVelocity(b, { x: R(-2.5, 2.5), y: R(-7, -1) }); Body.setAngularVelocity(b, R(-.08, .08));
+    pieces.push({ el: cl, b, w, h }); hidden.push([el, el.style.visibility]); el.style.visibility = 'hidden';
+  }
+  const t = 400, walls = [Bodies.rectangle(W / 2, Hh + t / 2, W * 3, t, { isStatic: true }), Bodies.rectangle(-t / 2, Hh / 2, t, Hh * 4, { isStatic: true }), Bodies.rectangle(W + t / 2, Hh / 2, t, Hh * 4, { isStatic: true }), Bodies.rectangle(W / 2, -Hh - t / 2, W * 3, t, { isStatic: true })];
+  Composite.add(eng.world, [...walls, ...pieces.map(p => p.b)]);
+  const mouse = Mouse.create(lay); ['mousewheel', 'DOMMouseScroll', 'wheel'].forEach(ev => mouse.element.removeEventListener(ev, mouse.mousewheel));
+  const mc = MouseConstraint.create(eng, { mouse, constraint: { stiffness: .25, render: { visible: false } } }); Composite.add(eng.world, mc);
+  lay.addEventListener('pointerdown', e => {
+    const bodies = pieces.map(p => p.b); if (Query.point(bodies, { x: e.clientX, y: e.clientY }).length) return;
+    bodies.forEach(b => { const dx = b.position.x - e.clientX, dy = b.position.y - e.clientY, d = Math.max(30, Math.hypot(dx, dy)), f = .09 * b.mass / (1 + d / 160); Body.applyForce(b, b.position, { x: dx / d * f, y: dy / d * f - f * .3 }); });
+    sfx('thud'); if (rd) { const hr = document.querySelector('.hero').getBoundingClientRect(); if (e.clientY < hr.bottom) rd.splash((e.clientX - hr.left) / hr.width, 1 - (e.clientY - hr.top) / hr.height); }
+  });
+  Events.on(eng, 'collisionStart', ev => { let n = 0; for (const pr of ev.pairs) { const a = pr.bodyA, b = pr.bodyB; if (a.isStatic && b.isStatic) continue; const v = Math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y); if (v > 3.5 && n++ < 2) knock(v, (a.isStatic ? b : a).area); } });
+  let raf = 0; const step = () => { raf = requestAnimationFrame(step); if (document.hidden) return; Engine.update(eng, 1000 / 60); for (const p of pieces) p.el.style.transform = `translate(${p.b.position.x - p.w / 2}px,${p.b.position.y - p.h / 2}px) rotate(${p.b.angle}rad)`; };
+  step();
+  G = { eng, off() { cancelAnimationFrame(raf); Engine.clear(eng); lay.remove(); hidden.forEach(([el, v]) => el.style.visibility = v); G = null; } };
+  document.body.classList.add('grav'); $('tGrav').setAttribute('aria-pressed', 'true');
+  $('tip').textContent = pieces.length ? 'Fling things · click empty space to blast · arrow keys tilt gravity · G to stop' : 'Scroll to some stickers or letters, then try again.';
+  sfx('riot');
+}
+function gravityOff() { if (G) G.off(); document.body.classList.remove('grav'); $('tGrav').setAttribute('aria-pressed', 'false'); setMode(mode); }
+$('tGrav').onclick = () => G ? gravityOff() : (setMode(''), gravityOn());
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('lb').open || mode === 'letters') return;
+  if (e.key === 'g' || e.key === 'G') { $('tGrav').click(); return; }
+  if (G) { const m = { ArrowLeft: [-1, .15], ArrowRight: [1, .15], ArrowUp: [0, -1], ArrowDown: [0, 1.1] }[e.key]; if (m) { e.preventDefault(); G.eng.gravity.x = m[0]; G.eng.gravity.y = m[1]; } }
+});
+
+/* ===== shape machine: an animated, playable geometric grid ===== */
+{
+  const cvs = $('geo'), g = cvs.getContext('2d'), band = cvs.parentElement;
+  let W = 0, Hh = 0, cells = [], vis = true, t0 = performance.now(), dpr = Math.min(2, devicePixelRatio || 1);
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+  const TYPES = ['circle', 'half', 'quarter', 'ring', 'tri', 'square', 'stripes', 'dots', 'cross', 'lens', 'arch'];
+  const pal = () => { const cs = getComputedStyle(root); return ['--a', '--b', '--c', '--d'].map(k => cs.getPropertyValue(k).trim()).concat(['#141414', '#f7f0e3', '#e8261c']); };
+  let P = pal();
+  const two = () => { const a = pick(P); let b = pick(P); while (b === a) b = pick(P); return [a, b]; };
+  function cut(x, y, w, h, d, out) {
+    if (d > 0 && Math.min(w, h) > 80 && (d > 2 || Math.random() < .72)) {
+      if (w > h * R(.8, 1.25)) { const s = Math.round(w * pick([.5, .5, .333, .667]) / 10) * 10; cut(x, y, s, h, d - 1, out); cut(x + s, y, w - s, h, d - 1, out); }
+      else { const s = Math.round(h * pick([.5, .5, .333, .667]) / 10) * 10; cut(x, y, w, s, d - 1, out); cut(x, y + s, w, h - s, d - 1, out); }
+    } else out.push({ x, y, w, h, type: pick(TYPES), col: two(), rot: Math.floor(R(0, 4)), anim: null, next: R(.5, 4) });
+    return out;
+  }
+  function build(cx0, cy0) {
+    const fresh = cut(0, 0, W, Hh, 5, []);
+    if (cx0 == null || still) { cells = fresh; return; }
+    fresh.forEach(c => { const d = Math.hypot(c.x + c.w / 2 - cx0, c.y + c.h / 2 - cy0); c.anim = { k: 'grow', t: now() + d / 900, d: .55 }; });
+    cells = fresh;
+  }
+  const now = () => (performance.now() - t0) / 1000;
+  function resize() {
+    const w = cvs.clientWidth, h = cvs.clientHeight; if (!w || (w === W && h === Hh)) return;
+    W = w; Hh = h; cvs.width = w * dpr; cvs.height = h * dpr; build(); frame(true);
+  }
+  function move(c, at) {
+    if (c.anim && c.anim.k !== 'idle') return;
+    const k = pick(['spin', 'spin', 'morph', 'swap', 'flip']);
+    c.anim = { k, t: at, d: k === 'morph' ? .7 : .6 };
+    if (sound && ac) { const ix = Math.floor((c.x + c.w / 2) / W * 10); setTimeout(() => note('ABCDEFGHIJ'[ix] || 'A', .7), Math.max(0, (at - now()) * 1000)); }
+  }
+  function shape(c, s, col) {
+    const r = s / 2; g.fillStyle = col; g.strokeStyle = col; g.beginPath();
+    switch (c.type) {
+      case 'circle': g.arc(0, 0, r * .8, 0, 7); g.fill(); break;
+      case 'half': g.arc(0, r, r, Math.PI, 0); g.fill(); break;
+      case 'quarter': g.moveTo(-r, -r); g.arc(-r, -r, s, 0, Math.PI / 2); g.fill(); break;
+      case 'ring': g.lineWidth = s * .16; g.arc(0, 0, r * .62, 0, 7); g.stroke(); break;
+      case 'tri': g.moveTo(-r, r); g.lineTo(r, r); g.lineTo(-r, -r); g.fill(); break;
+      case 'square': g.rect(-r * .55, -r * .55, r * 1.1, r * 1.1); g.fill(); break;
+      case 'stripes': for (let i = 0; i < 4; i++) g.rect(-r, -r + i * s / 4, s, s / 8); g.fill(); break;
+      case 'dots': for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { g.moveTo(-r * .6 + i * r * .6 + s * .07, -r * .6 + j * r * .6); g.arc(-r * .6 + i * r * .6, -r * .6 + j * r * .6, s * .07, 0, 7); } g.fill(); break;
+      case 'cross': g.rect(-r * .18, -r * .8, r * .36, r * 1.6); g.rect(-r * .8, -r * .18, r * 1.6, r * .36); g.fill(); break;
+      case 'lens': g.arc(-r, r, s, -Math.PI / 2, 0); g.arc(r, -r, s, Math.PI / 2, Math.PI); g.fill(); break;
+      case 'arch': g.lineWidth = s * .14; for (let i = 1; i < 4; i++) { g.moveTo(-r + i * r / 2 * .9 + r * .05, r); g.arc(-r, r, i * r / 2 * .9 + r * .05, 0, -Math.PI / 2, true); } g.stroke(); break;
+    }
+  }
+  function frame(force) {
+    const T = now();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+    for (const c of cells) {
+      if (!still && !c.anim && T > c.next) move(c, T);
+      let a = c.anim, p = a ? Math.min(1, Math.max(0, (T - a.t) / a.d)) : 1, e = ease(p);
+      const s = Math.min(c.w, c.h), cx2 = c.x + c.w / 2, cy2 = c.y + c.h / 2;
+      let rot = c.rot * Math.PI / 2, sc = 1, colA = c.col[0], colB = c.col[1];
+      if (a && T >= a.t) {
+        if (a.k === 'spin') rot += e * Math.PI / 2;
+        if (a.k === 'flip') sc = Math.abs(Math.cos(e * Math.PI)) || .001;
+        if (a.k === 'morph') sc = p < .5 ? 1 - ease(p * 2) : ease(p * 2 - 1);
+        if (a.k === 'swap' && p > .5) [colA, colB] = [colB, colA];
+        if (a.k === 'grow') sc = e;
+        if (a.k === 'morph' && p >= .5 && !a.done) { a.done = 1; c.type = pick(TYPES); }
+        if (p >= 1) { if (a.k === 'spin') c.rot = (c.rot + 1) % 4; if (a.k === 'swap') c.col = [c.col[1], c.col[0]]; c.anim = null; c.next = T + R(1.5, 6); rot = c.rot * Math.PI / 2; sc = 1; colA = c.col[0]; colB = c.col[1]; }
+      } else if (a && a.k === 'grow') sc = 0;
+      g.fillStyle = a && a.k === 'grow' && T < a.t ? '#f7f0e3' : colB; g.fillRect(c.x, c.y, c.w, c.h);
+      g.save(); g.translate(cx2, cy2); g.rotate(rot); g.scale(a && a.k === 'flip' ? sc : sc, sc);
+      g.beginPath(); g.rect(-s / 2, -s / 2, s, s); g.clip(); shape(c, s, colA); g.restore();
+    }
+    g.strokeStyle = '#141414'; g.lineWidth = 3; for (const c of cells) g.strokeRect(c.x, c.y, c.w, c.h);
+  }
+  function loop() { requestAnimationFrame(loop); if (!vis || document.hidden || still) return; frame(); }
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cvs);
+  new ResizeObserver(resize).observe(cvs);
+  const at = e => { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const hit = (x, y) => cells.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h);
+  cvs.addEventListener('pointermove', e => {
+    if (still) return; const [x, y] = at(e), c = hit(x, y); if (!c) return; const T = now();
+    move(c, T); cells.forEach(o => { if (o === c) return; const d = Math.hypot(o.x + o.w / 2 - x, o.y + o.h / 2 - y); if (d < 220 && Math.random() < .25) move(o, T + d / 600); });
+  });
+  cvs.addEventListener('click', e => { P = pal(); const [x, y] = at(e); build(x, y); sfx('riot'); if (still) frame(true); });
+  $('sup').addEventListener('click', () => { P = pal(); cells.forEach(c => c.col = two()); if (still) frame(true); });
+  $('gShuffle').onclick = () => { P = pal(); build(W / 2, Hh / 2); if (still) frame(true); };
+  resize(); loop();
+}
+
+/* keep drawings, items and the typed note through a page refresh of a new version */
+function snap() { window.claude?.hot?.snapshot?.(() => ({ t: $('rn').value, s: strokes.slice(-200).map(st => ({ y: st.y, c: st.c, w: st.w, p: st.p.slice(0, 400) })), i: items.slice(-160).map(({ el, ...it }) => it) })); }
+const okNum = v => typeof v === 'number' && isFinite(v);
+const okC = c => typeof c === 'string' && /^(#[0-9a-f]{3,8}|var\(--[a-d]\))$/i.test(c);
+const boot = d => {
+  d = d || {};
+  if (typeof d.t === 'string') { $('rn').value = d.t; ransom($('rout'), d.t || ' '); }
+  (Array.isArray(d.s) ? d.s : []).forEach(st => { if (st && Array.isArray(st.p) && okC(st.c)) { strokes.push({ y: st.y === 'spray' ? 'spray' : 'pen', c: st.c, w: okNum(st.w) ? st.w : 6, p: st.p.filter(q => Array.isArray(q) && okNum(q[0]) && okNum(q[1])) }); hist.push('s'); } });
+  (Array.isArray(d.i) ? d.i : []).forEach(it => { if (!it || !['stk', 'tape', 'let'].includes(it.kind) || !okNum(it.l) || !okNum(it.t)) return; if (it.kind === 'stk' && !okC(it.c)) return; if (it.kind === 'let' && typeof it.ch !== 'string') return;
+    addItem({ kind: it.kind, k: it.k, c: it.c, v: it.v ? 1 : 0, ch: it.kind === 'let' ? String(it.ch).slice(0, 1) : undefined, l: it.l, t: it.t, w: okNum(it.w) ? it.w : undefined, h: okNum(it.h) ? it.h : undefined, r: okNum(it.r) ? it.r : 0, sp: okNum(it.sp) ? it.sp : 0 }); });
+  (Array.isArray(d.m) ? d.m : []).forEach(st => { if (st && S[st.k] && okC(st.c) && okNum(st.x) && okNum(st.y) && okNum(st.w)) addItem({ kind: 'stk', k: st.k, c: st.c, w: st.w, h: st.w * (H[st.k] || 1), l: st.x - st.w / 2, t: st.y - st.w / 2, r: st.r || 0, sp: 0 }); });
+  sizeInk(); redraw(); snap();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+const tc = t => { const f = Math.floor((t % 1) * 60), s2 = Math.floor(t) % 60, m = Math.floor(t / 60); return [m, s2, f].map(n => String(n).padStart(2, '0')).join(':'); };
+document.querySelectorAll('[data-tc]').forEach(el => { const v = $(el.dataset.tc); v && v.addEventListener('timeupdate', () => { el.textContent = tc(v.currentTime); }); });
+
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .35 });
+document.querySelectorAll('[data-v]').forEach(v => io.observe(v));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('hv').removeAttribute('autoplay'); $('hv').pause(); }
+
+/* lightbox: videos one per work; the engine steps through its pages */
+const seq = WORKS.flatMap((w, i) => w.stills ? w.stills.map((s, j) => ({ i, j, t: `${w.title}${w.rest} · ${w.captions ? w.captions[j] : 'page ' + (j + 1)}`, img: `media/${s}.jpg` })) : [{ i, j: 0, t: w.title + w.rest, vid: `media/${w.id}.mp4`, poster: `media/${w.id}.jpg` }]);
+let cur = 0;
+function show(k) {
+  cur = (k + seq.length) % seq.length;
+  const s = seq[cur], st = $('lbs');
+  $('lbt').textContent = s.t;
+  st.innerHTML = s.vid ? `<video src="${s.vid}" poster="${s.poster}" controls playsinline loop autoplay></video>` : `<img src="${s.img}" alt="${s.t}">`;
+  if (!$('lb').open) $('lb').showModal();
+  st.querySelector('video')?.play().catch(() => {});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const i = +b.dataset.i, j = +(b.dataset.s || 0);
+  show(seq.findIndex(s => s.i === i && s.j === j));
+});
+$('sup').onclick = () => remix(false);
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select & copy'; } setTimeout(() => b.textContent = 'Copy', 1600); });
+$('lbx').onclick = () => $('lb').close();
+$('lb').addEventListener('close', () => { $('lbs').innerHTML = ''; });
+$('lbp').onclick = () => show(cur - 1);
+$('lbn').onclick = () => show(cur + 1);
+$('lb').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+addEventListener('claude:export', e => e.detail.setRows('#list', WORKS.map(w => ({ Title: w.title + w.rest, Details: w.specs.join(', '), Description: w.text }))));
+}
+</script>
+</body>
+</html>

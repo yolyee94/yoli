@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoli</title>
+<meta name="claude:search" content="A portfolio website named Yoli showing real-time TouchDesigner works: a raymarched still life, a depth-camera body dissolving into particles, a physics grain field and a generative zine-composition engine. Visitors watch looping clips, flip through generated pages and open any piece full screen. It looks like a Memphis-meets-punk zine: ransom-note lettering, torn taped cut-outs, squiggles, dot grids, hazard tape and fluoro pink, teal, yellow and blue on grainy paper, with a Surprise me button that remixes the page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Archivo+Black&family=Courier+Prime:wght@400;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f7f0e3;--ink:#141414;--a:#ff4f87;--b:#3ec9c0;--c:#ffd23a;--d:#1a9be6;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:17px/1.55 "Courier Prime",ui-monospace,monospace;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.band{position:relative;padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--paper)}
+nav .wrap{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.logo{font:400 26px/1 "Archivo Black",sans-serif;text-decoration:none;background:var(--c);color:var(--ink);padding:4px 10px;transform:rotate(-3deg)}
+nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav .links a{text-decoration:none;font-weight:700;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center}
+nav .links a:hover{background:var(--a);color:var(--ink)}
+.sup{min-height:44px;padding:0 16px;border:2px solid var(--paper);background:var(--a);color:var(--ink);font:400 15px "Archivo Black",sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--paper)}
+.sup:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--paper)}
+
+/* ransom letters */
+.ransom{display:flex;flex-wrap:wrap;gap:.04em;margin:0;line-height:1;font-size:clamp(96px,17vw,230px)}
+.ransom span{display:inline-block;padding:.02em .1em .06em;box-shadow:.05em .05em 0 var(--ink)}
+.small.ransom{font-size:clamp(34px,5vw,56px)}
+
+/* stickers */
+#hs{position:absolute;inset:0;pointer-events:none}
+.stk{position:absolute;pointer-events:none;z-index:1}
+.stk svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* hero */
+.hero{overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .txt{position:relative;z-index:2}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:34ch;margin:26px 0 0;background:var(--paper);padding:6px 8px;display:inline-block}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:3px solid var(--ink);background:var(--paper);font:400 16px "Archivo Black",sans-serif;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--ink)}
+.btn.fill{background:var(--c)}
+.btn:hover{background:var(--a)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+
+/* cut-outs */
+.cut{position:relative;filter:drop-shadow(9px 9px 0 var(--ink));z-index:2}
+.cut .in{background:#fff;padding:10px 10px 14px;clip-path:var(--torn)}
+.cut video,.cut img{width:100%;height:100%;object-fit:cover;background:#111}
+.cut::before{content:"";position:absolute;z-index:3;top:-14px;left:50%;width:110px;height:30px;margin-left:-55px;background:color-mix(in srgb,var(--c) 70%,transparent);transform:rotate(var(--tape,-6deg))}
+.cut .lbl{position:absolute;z-index:3;background:#fff;border:1px solid var(--ink);padding:2px 8px;font-size:14px;bottom:-12px;left:18px;transform:rotate(-4deg)}
+.hero .cut{transform:rotate(2.5deg)}
+.hero .cut .in{aspect-ratio:16/9}
+
+/* hazard */
+.hazard{height:38px;background:repeating-linear-gradient(-45deg,var(--c) 0 22px,var(--ink) 22px 44px);transform:rotate(-1.2deg);margin:0 -2vw;border-block:3px solid var(--ink);position:relative;z-index:3}
+.hazard.r{transform:rotate(1deg)}
+
+/* works */
+h2{margin:0 0 clamp(28px,4vw,56px)}
+.work > div{position:relative;z-index:2}
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(28px,4vw,56px);position:relative}
+.work:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.work:nth-child(even) .media{order:2}
+.media{display:flex;justify-content:center;position:relative}
+.media::before{content:"";position:absolute;z-index:0;inset:12% -3% -7% 10%;background:var(--hl);border:3px solid var(--ink);transform:rotate(-3deg)}
+.work:nth-child(even) .media::before{inset:-6% 12% 14% -3%;border-radius:0 0 50% 50%/0 0 30% 30%;background:var(--hl) radial-gradient(var(--ink) 1.5px,transparent 1.7px) 0 0/16px 16px}
+#ws{position:absolute;inset:0;pointer-events:none}
+.media .cut{width:100%}
+.media .cut.tall{width:min(100%,340px)}
+.media .cut.sq{width:min(100%,540px)}
+.work h3{font:400 clamp(30px,4vw,50px)/1.05 "Abril Fatface",serif;margin:0 0 14px}
+.work h3 b{font-weight:400;background:linear-gradient(transparent 55%,var(--hl,var(--c)) 55% 92%,transparent 92%);padding:0 .1em}
+.work p{margin:0 0 18px;max-width:46ch}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.specs span{background:#fff;border:1px solid var(--ink);padding:2px 10px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.specs span:nth-child(odd){transform:rotate(-2deg)}.specs span:nth-child(even){transform:rotate(1.5deg)}
+.play{all:unset;position:absolute;inset:0;cursor:zoom-in;z-index:4}
+.pages{position:relative;width:min(100%,520px);aspect-ratio:1/1.05}
+.pages .cut{position:absolute;width:56%}
+.pages .cut .in{aspect-ratio:1080/1528}
+.pages .cut:nth-child(1){left:0;top:4%;transform:rotate(-7deg)}
+.pages .cut:nth-child(2){left:24%;top:0;transform:rotate(3deg);z-index:3}
+.pages .cut:nth-child(3){right:0;top:9%;transform:rotate(9deg)}
+
+/* about */
+.about{background:var(--b) radial-gradient(var(--ink) 1.6px,transparent 1.8px) 0 0/22px 22px}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,56px);align-items:start}
+.about .card{background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:clamp(20px,3vw,36px);transform:rotate(-1deg)}
+.about .card p{font-size:clamp(17px,1.8vw,21px);margin:0 0 14px;max-width:46ch}
+.about .card p:last-child{margin:0}
+
+/* footer */
+footer{background:var(--ink) var(--grain);color:var(--paper);overflow:hidden}
+footer .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+footer .ransom span{box-shadow:.05em .05em 0 var(--paper)}
+footer a{font-weight:700;background:var(--a);color:var(--ink);padding:2px 6px;text-decoration:none}
+.marks{display:flex;justify-content:space-between;width:100%;margin-top:32px;font-size:14px}
+.marks b{background:var(--paper);color:var(--ink);padding:2px 8px}
+
+/* lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100%;color:var(--paper)}
+dialog::backdrop{background:rgba(20,20,20,.94)}
+.lb{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px;gap:12px}
+.lb header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb header b{font:400 24px "Abril Fatface",serif}
+.lb .stage{display:grid;place-items:center;min-height:0}
+.lb video,.lb img{max-height:100%;max-width:100%;object-fit:contain}
+.lb .bar{display:flex;justify-content:center;gap:12px}
+.lb .btn{box-shadow:5px 5px 0 var(--a)}
+
+@media(max-width:600px){nav{position:static}nav .links a{padding:10px 6px}}
+@media(max-width:760px){.hero .wrap,.about .wrap,.work,.work:nth-child(even){grid-template-columns:minmax(0,1fr)}.work:nth-child(even) .media{order:0}.stk.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){.btn:active,.sup:active{transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#top">YOLI</a><div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><button class="sup" id="sup">Surprise me</button></div></div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div id="hs" aria-hidden="true"></div>
+  <div class="txt">
+    <h1 class="ransom" id="word" aria-label="Yoli"></h1>
+    <p>Real-time visuals built in TouchDesigner. Light, bodies, matter and paper, made live.</p>
+    <div class="cta"><a class="btn fill" href="#work">See the work</a><a class="btn" href="https://www.behance.net/copabenz25c207">Behance</a></div>
+  </div>
+  <div class="cut" style="--tape:4deg"><div class="in"><video id="hv" src="media/raymarch.mp4" poster="media/raymarch.jpg" muted loop playsinline autoplay preload="auto"></video></div><span class="lbl">'raymarch!'</span></div>
+</div></header>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<section class="band" id="work"><div class="wrap">
+  <div id="ws" aria-hidden="true"></div>
+  <h2 class="ransom small" id="wh" aria-label="The work"></h2>
+  <div id="list"></div>
+</div></section>
+
+<div class="hazard r" aria-hidden="true"></div>
+
+<section class="band about" id="about"><div class="wrap">
+  <h2 class="ransom small" id="ah" aria-label="About"></h2>
+  <div class="card">
+    <p>Yoli works in real time. Every piece here is a live TouchDesigner system — a raymarched scene, a depth-camera performer, a physics simulation, an engine that lays out its own zine pages — captured straight from the screen.</p>
+    <p>More projects and process live on Behance.</p>
+  </div>
+</div></section>
+
+<footer class="band" id="contact"><div class="wrap">
+  <div class="ransom" id="fw" aria-label="Yoli"></div>
+  <div><p>Follow new work on Behance</p><a href="https://www.behance.net/copabenz25c207">behance.net/copabenz25c207</a></div>
+  <div class="marks"><span>Vol. 1 / 4 works</span><b>No. 001</b></div>
+</div></footer>
+
+<dialog id="lb"><div class="lb">
+  <header><b id="lbt"></b><button class="btn" id="lbx">Close</button></header>
+  <div class="stage" id="lbs"></div>
+  <div class="bar"><button class="btn" id="lbp">Previous</button><button class="btn" id="lbn">Next</button></div>
+</div></dialog>
+
+<script>
+{
+const WORKS = [
+  { id: 'raymarch', title: 'Raymarch', rest: ' render', shape: '', specs: ['TouchDesigner', 'raymarching', '42 s', '16:9'],
+    text: 'A still life solved by rays: a reclining marble figure, a gold torus, a mirror sphere and a glowing orb on an endless checker floor, with point-cloud scans of a shrine and a mural drifting through.' },
+  { id: 'body', title: 'Depth', rest: ' body', shape: 'tall', specs: ['TouchDesigner', 'depth camera', 'particles', '9:16'],
+    text: 'A performer read by a depth camera drives a figure in the scene. Its surface breaks into dust, molten noise and gold beads, cut against the raw depth feed it comes from.' },
+  { id: 'physics', title: 'Physics', rest: ' engine', shape: 'sq', specs: ['TouchDesigner', 'simulation', '22 s', '1:1'],
+    text: 'Thousands of grains poured over a small tabletop landscape, settling into moss, stones and posts under a simulated pull.' },
+  { id: 'engine', title: 'Generative', rest: ' composition engine', stills: ['comp_b', 'comp_a', 'comp_c'], specs: ['TouchDesigner', 'generative layout', 'typography', 'audio reactive'],
+    text: 'An engine that builds zine pages by itself: it reads an image library, scores layouts, cuts out and treats pictures, sets ransom-note type and graphic marks, and keeps evolving with sound. These pages came straight off its output.' }
+];
+const PAL = [
+  ['#ff4f87', '#3ec9c0', '#ffd23a', '#1a9be6'],
+  ['#1a9be6', '#ff4f87', '#ffd23a', '#3ec9c0'],
+  ['#c8692c', '#8fc3d6', '#ffd23a', '#ff4f87'],
+  ['#3ec9c0', '#ffd23a', '#ff4f87', '#7b5cff'],
+  ['#ffd23a', '#ff4f87', '#1a9be6', '#3ec9c0']
+];
+const FONTS = ["'Abril Fatface',serif", "'Archivo Black',sans-serif", "'Oswald',sans-serif", "'Courier Prime',monospace"];
+const $ = id => document.getElementById(id);
+const R = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const root = document.documentElement;
+
+function torn() {
+  const t = [], n = 26;
+  for (let i = 0; i <= n; i++) t.push(`${(i / n * 100).toFixed(1)}% ${R(0, 1.6).toFixed(2)}%`);
+  for (let i = 0; i <= n; i++) t.push(`${(100 - R(0, 1.4)).toFixed(2)}% ${(i / n * 100).toFixed(1)}%`);
+  for (let i = n; i >= 0; i--) t.push(`${(i / n * 100).toFixed(1)}% ${(100 - R(0, 2.4)).toFixed(2)}%`);
+  for (let i = n; i >= 0; i--) t.push(`${R(0, 1.4).toFixed(2)}% ${(i / n * 100).toFixed(1)}%`);
+  return `polygon(${t.join(',')})`;
+}
+
+function ransom(el, text) {
+  const cols = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', 'var(--ink)', '#fff'];
+  el.innerHTML = [...text].map(ch => {
+    if (ch === ' ') return '<span style="box-shadow:none;width:.25em"></span>';
+    const bg = pick(cols), fg = bg === 'var(--ink)' ? pick(['var(--c)', 'var(--a)', '#fff']) : 'var(--ink)';
+    return `<span style="font-family:${pick(FONTS)};background:${bg};color:${fg};transform:rotate(${R(-8, 8).toFixed(1)}deg) translateY(${R(-.06, .06).toFixed(2)}em)">${ch}</span>`;
+  }).join('');
+}
+
+const S = {
+  squig: c => `<svg viewBox="0 0 120 40"><path d="M4 20 Q18 2 32 20 T60 20 T88 20 T116 20" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/></svg>`,
+  zig: c => `<svg viewBox="0 0 120 30"><path d="M3 26 L18 4 L33 26 L48 4 L63 26 L78 4 L93 26 L108 4 L118 18" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/></svg>`,
+  dots: c => `<svg viewBox="0 0 100 100">${Array.from({ length: 25 }, (_, i) => `<circle cx="${10 + (i % 5) * 20}" cy="${10 + Math.floor(i / 5) * 20}" r="5" fill="${c}"/>`).join('')}</svg>`,
+  tri: c => `<svg viewBox="0 0 100 90"><path d="M50 4 L96 86 H4Z" fill="${c}" stroke="#141414" stroke-width="5"/></svg>`,
+  half: c => `<svg viewBox="0 0 100 52"><path d="M2 50 A48 48 0 0 1 98 50Z" fill="${c}" stroke="#141414" stroke-width="5"/></svg>`,
+  star: c => `<svg viewBox="0 0 100 100"><path d="M50 4 61 38 97 38 68 59 79 94 50 72 21 94 32 59 3 38 39 38Z" fill="${c}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  bolt: c => `<svg viewBox="0 0 60 100"><path d="M36 2 6 56 H28 L20 98 54 40 H32Z" fill="${c}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  ast: c => `<svg viewBox="0 0 100 100" stroke="${c}" stroke-width="9" stroke-linecap="round"><path d="M50 8V92M8 50H92M20 20 80 80M80 20 20 80"/></svg>`,
+  ring: c => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="14"/></svg>`,
+  pin: () => `<svg viewBox="0 0 200 50"><path d="M30 25 H180 M30 25 Q30 6 14 10 Q0 16 8 30 Q16 42 30 25 M40 38 H180" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round"/><rect x="168" y="12" width="30" height="34" rx="5" fill="#141414"/></svg>`
+};
+const KINDS = Object.keys(S);
+
+function stickers(host, n, box) {
+  const cols = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)', '#141414'];
+  host.innerHTML = Array.from({ length: n }, (_, i) => {
+    const k = KINDS[(i + Math.floor(R(0, 99))) % KINDS.length], w = k === 'pin' ? R(120, 180) : R(48, 120);
+    const x = box[4] ? (i % 2 ? R(-7, 2) : R(93, 99)) : R(box[0], box[1]);
+    return `<div class="stk ${i % 2 || box[4] ? 'hide-s' : ''}" style="left:${x.toFixed(1)}%;top:${R(box[2], box[3]).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w * (k === 'squig' || k === 'zig' || k === 'pin' ? .3 : 1)).toFixed(0)}px;transform:rotate(${R(-30, 30).toFixed(0)}deg)">${S[k](pick(cols))}</div>`;
+  }).join('');
+}
+
+function renderWorks() {
+  const hl = ['var(--c)', 'var(--a)', 'var(--b)', 'var(--d)'];
+  $('list').innerHTML = WORKS.map((w, i) => {
+    const media = w.stills
+      ? `<div class="pages">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 7 - 6}deg"><div class="in"><img src="media/${s}.jpg" alt="Generated page ${j + 1}"></div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open page ${j + 1} full screen"></button></div>`).join('')}</div>`
+      : `<div class="cut ${w.shape}" style="--tape:${i * 5 - 5}deg"><div class="in"><video data-v src="media/${w.id}.mp4" poster="media/${w.id}.jpg" muted loop playsinline preload="metadata"></video></div><button class="play" data-i="${i}" aria-label="Open ${w.title}${w.rest} full screen"></button><span class="lbl">'${w.id}!'</span></div>`;
+    return `<article class="work" style="--hl:${hl[i % 4]}"><div class="media">${media}</div>
+      <div><h3 style="--hl:${hl[i % 4]}"><b>${w.title}</b>${w.rest}</h3><div class="specs">${w.specs.map(s => `<span>${s}</span>`).join('')}</div><p>${w.text}</p><button class="btn" data-i="${i}">${w.stills ? 'Flip the pages' : 'Watch full screen'}</button></div></article>`;
+  }).join('');
+}
+
+function tornAll() { document.querySelectorAll('.cut .in').forEach(e => e.style.setProperty('--torn', torn())); }
+
+function remix(first) {
+  const p = first ? PAL[0] : pick(PAL);
+  ['--a', '--b', '--c', '--d'].forEach((k, i) => root.style.setProperty(k, p[i]));
+  ransom($('word'), 'YOLI'); ransom($('fw'), 'YOLI'); ransom($('wh'), 'THE WORK'); ransom($('ah'), 'ABOUT');
+  stickers($('hs'), 9, [-2, 96, -2, 92]);
+  stickers($('ws'), 10, [0, 0, 2, 96, 1]);
+  tornAll();
+}
+
+renderWorks();
+remix(true);
+
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .35 });
+document.querySelectorAll('[data-v]').forEach(v => io.observe(v));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('hv').removeAttribute('autoplay'); $('hv').pause(); }
+
+/* lightbox: videos one per work; the engine steps through its pages */
+const seq = WORKS.flatMap((w, i) => w.stills ? w.stills.map((s, j) => ({ i, j, t: `${w.title}${w.rest} · page ${j + 1}`, img: `media/${s}.jpg` })) : [{ i, j: 0, t: w.title + w.rest, vid: `media/${w.id}.mp4`, poster: `media/${w.id}.jpg` }]);
+let cur = 0;
+function show(k) {
+  cur = (k + seq.length) % seq.length;
+  const s = seq[cur], st = $('lbs');
+  $('lbt').textContent = s.t;
+  st.innerHTML = s.vid ? `<video src="${s.vid}" poster="${s.poster}" controls playsinline loop autoplay></video>` : `<img src="${s.img}" alt="${s.t}">`;
+  if (!$('lb').open) $('lb').showModal();
+  st.querySelector('video')?.play().catch(() => {});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const i = +b.dataset.i, j = +(b.dataset.s || 0);
+  show(seq.findIndex(s => s.i === i && s.j === j));
+});
+$('sup').onclick = () => remix(false);
+$('lbx').onclick = () => $('lb').close();
+$('lb').addEventListener('close', () => { $('lbs').innerHTML = ''; });
+$('lbp').onclick = () => show(cur - 1);
+$('lbn').onclick = () => show(cur + 1);
+$('lb').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+addEventListener('claude:export', e => e.detail.setRows('#list', WORKS.map(w => ({ Title: w.title + w.rest, Details: w.specs.join(', '), Description: w.text }))));
+}
+</script>
+</body>
+</html>
