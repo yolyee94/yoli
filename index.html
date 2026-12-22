@@ -309,7 +309,7 @@ dialog::backdrop{background:rgba(20,20,20,.94)}
 .lb .stage{display:grid;place-items:center;min-height:0}
 .lb video,.lb img{max-height:100%;max-width:100%;object-fit:contain}
 .lb .bar{display:flex;justify-content:center;gap:12px}
-.lb .btn{box-shadow:5px 5px 0 var(--a)}
+.lb .btn{color:var(--ink);box-shadow:5px 5px 0 var(--a)}
 
 @media(max-width:600px){nav{position:static}nav .links a{padding:10px 6px}}
 @media(max-width:760px){.hero .wrap,.about .wrap,.work,.work:nth-child(even){grid-template-columns:minmax(0,1fr)}.work:nth-child(even) .media{order:0}.stk.hide-s{display:none}}
@@ -406,6 +406,9 @@ dialog::backdrop{background:rgba(20,20,20,.94)}
 
 <script>
 {
+// phones get lighter 30fps cuts of every video; desktop keeps the full files
+const PHONE = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
+const vp = id => (PHONE && id !== 'fish' && id !== 'touch' ? 'media/m/' : 'media/') + id + '.mp4';   // fish and touch are already light 720p files
 const WORKS = [
   { id: 'fish', title: 'Fish', rest: ' table', shape: 'sq', note: 'feed them', font: "'Rubik Spray Paint',sans-serif", specs: ['TouchDesigner', 'interactive', 'touch table', '45 s'],
     text: 'A screen laid flat on a table turns into a pond. Reach in and the fish scatter from your fingers. Set something down on the glass, even a roll of tape, and they crowd around it. Nobody needs instructions: you just touch the water.' },
@@ -505,10 +508,10 @@ function renderWorks() {
   const hl = ['var(--c)', 'var(--a)', 'var(--b)', 'var(--d)'];
   $('list').innerHTML = WORKS.map((w, i) => {
     const media = w.game
-      ? `<div class="shots">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 9 - 4}deg"><div class="in">${s.startsWith('v:') ? `<video data-v src="media/${s.slice(2)}.mp4" poster="media/${s.slice(2)}.jpg" muted loop playsinline disablepictureinpicture preload="metadata" aria-label="${w.title}${w.rest}, ${w.captions[j]}"></video>` : `<img src="media/${s}.jpg" alt="${w.title}${w.rest}, ${w.captions[j]}">`}</div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open ${w.captions[j]} ${s.startsWith('v:') ? 'video' : 'screenshot'} full screen"></button><span class="lbl">'${w.captions[j]}!'</span></div>`).join('')}</div>`
+      ? `<div class="shots">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 9 - 4}deg"><div class="in">${s.startsWith('v:') ? `<video data-v src="${vp(s.slice(2))}" poster="media/${s.slice(2)}.jpg" muted loop playsinline disablepictureinpicture preload="metadata" aria-label="${w.title}${w.rest}, ${w.captions[j]}"></video>` : `<img src="media/${s}.jpg" alt="${w.title}${w.rest}, ${w.captions[j]}">`}</div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open ${w.captions[j]} ${s.startsWith('v:') ? 'video' : 'screenshot'} full screen"></button><span class="lbl">'${w.captions[j]}!'</span></div>`).join('')}</div>`
       : w.stills
       ? `<div class="pages">${w.stills.map((s, j) => `<div class="cut" style="--tape:${j * 7 - 6}deg"><div class="in"><img src="media/${s}.jpg" alt="Generated page ${j + 1}"></div><button class="play" data-i="${i}" data-s="${j}" aria-label="Open page ${j + 1} full screen"></button></div>`).join('')}</div>`
-      : `<div class="cut ${w.shape}" style="--tape:${i * 5 - 5}deg"><div class="in"><video id="v${i}" data-v src="media/${w.id}.mp4" poster="media/${w.id}.jpg" muted loop playsinline disablepictureinpicture preload="metadata"></video></div><button class="play" data-i="${i}" aria-label="Open ${w.title}${w.rest} full screen"></button><span class="lbl">'${w.id}!'</span></div>`;
+      : `<div class="cut ${w.shape}" style="--tape:${i * 5 - 5}deg"><div class="in"><video id="v${i}" data-v src="${vp(w.id)}" poster="media/${w.id}.jpg" muted loop playsinline disablepictureinpicture preload="metadata"></video></div><button class="play" data-i="${i}" aria-label="Open ${w.title}${w.rest} full screen"></button><span class="lbl">'${w.id}!'</span></div>`;
     return `<article class="work" style="--hl:${hl[i % 4]}"><div class="media">${media}</div>
       <div><span class="note">${w.note}</span><h3 style="--hl:${hl[i % 4]};font-family:${w.font || 'inherit'}"><b>${w.title}</b>${w.rest}</h3><div class="specs">${w.specs.map(s => `<span>${s}</span>`).join('')}</div><p>${w.text}</p>${w.keys ? `<p style="font-size:15px">${w.keys}</p>` : ''}${w.links ? `<div class="acts">${w.links.map((l, k) => `<a class="btn ${k ? '' : 'fill'}" href="${l[1]}">${l[0]}</a>`).join('')}</div>` : `<button class="btn" data-i="${i}">${w.stills ? 'Flip the pages' : 'Watch full screen'}</button>`}</div></article>`;
   }).join('');
@@ -2081,6 +2084,10 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       g.fillStyle = P.cl[row]; g.beginPath(); g.moveTo(-20, Hb + 10);
       for (let x = -20; x <= W + 20; x += W / 30) g.lineTo(x, y - Math.abs(Math.sin(x * .03 + row * 2)) * ph * .016 + R(-1, 1) * ph * .003);
       g.lineTo(W + 20, Hb + 10); g.closePath(); g.fill();
+      if (row === 2) {          // the front row gets thangka scallops with curls
+        const sr = Math.max(7, ph * .022), lc = mix(P.cl[0], P.hill, .45); g.strokeStyle = lc; g.lineWidth = Math.max(1, sr * .1); g.lineCap = 'round';
+        for (let x = R(-sr, 0); x < W + sr; x += sr * R(1.5, 2.1)) { const yy = y + R(-.3, .4) * sr; g.fillStyle = P.cl[2]; g.beginPath(); g.arc(x, yy, sr, Math.PI, 0); g.fill(); g.beginPath(); g.arc(x, yy, sr, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); spiral(g, x + sr * .15, yy + sr * .05, sr * .55, 1.3, Math.random() < .5 ? 1 : -1); }
+      }
     }
     // layered foothills in front, like the blue ridges below the snow
     P.rid.forEach((c, i) => { const yb = sea + ph * (.05 + i * .03); g.fillStyle = c; poly(g, [[-20, Hb + 10], ...smooth(jag(-20, W + 20, x => yb + Math.sin(x * (.005 + i * .002) + i * 2) * ph * .025 - (x / W) * ph * .02 * (i % 2 ? 1 : -1), 40, ph * .006), 2), [W + 20, Hb + 10]]); g.fill(); });
@@ -2105,6 +2112,29 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
   function winRec(g, x, y, w, h, col, k) {
     if (!gIdx || !gIdx.has(g)) return; const m = g.getTransform(), a = m.transformPoint(new DOMPoint(x, y)), b = m.transformPoint(new DOMPoint(x + w, y + h));
     wins.push({ li: gIdx.get(g), x: Math.min(a.x, b.x) / dpr, y: Math.min(a.y, b.y) / dpr, w: Math.abs(b.x - a.x) / dpr, h: Math.abs(b.y - a.y) / dpr, c: hx(col), k, ok: false });
+  }
+  // Thangka clouds: a scalloped head of lobes with spiral curls, a fine outline, and a long wavy ribbon tail
+  const TPAL = [['#2f8f8a', '#5fb3a6', '#d9b25a', '#1f6e6c'], ['#f2b98a', '#fbd9b4', '#d9523a', '#e8743f'], ['#bfe3dc', '#e6f4ef', '#4f9a90', '#8cc9bf'], ['#f6e3c8', '#fff3e2', '#c08a45', '#e3b27c']];
+  function spiral(g, x, y, r, turns, sgn) { g.beginPath(); for (let a = 0; a <= turns * Math.PI * 2; a += .2) { const rr = r * (1 - a / (turns * Math.PI * 2)); g.lineTo(x + Math.cos(a * sgn) * rr, y + Math.sin(a * sgn) * rr); } g.stroke(); }
+  function tCloud(s, pal) {
+    const [body, light, line, stripe] = pal, tailL = s * R(1.4, 2.4), Wd = s * 2.3 + tailL, Hd = s * 1.5;
+    const c = document.createElement('canvas'), q = Math.min(dpr, 2); c.width = Math.ceil(Wd * q); c.height = Math.ceil(Hd * q);
+    const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0); g.lineCap = g.lineJoin = 'round';
+    const hx0 = tailL + s * .15, base = Hd * .82, n = 4 + (Math.random() * 3 | 0), lobes = [];
+    for (let i = 0; i < n; i++) { const u = i / (n - 1), r = s * (.26 + .22 * Math.sin(Math.PI * u)) * R(.85, 1.1); lobes.push([hx0 + u * s * 1.85, base - r * R(.75, 1) - Math.sin(Math.PI * u) * s * .28, r]); }
+    for (let i = 0; i < n - 1; i++) if (Math.random() < .7) { const a = lobes[i], b = lobes[i + 1]; lobes.push([(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - s * .14, (a[2] + b[2]) * .36]); }
+    // the ribbon tail, trailing behind and curling up at its tip
+    const tail = []; for (let k = 0; k <= 30; k++) { const t = k / 30; tail.push([hx0 + s * .2 - t * (tailL + s * .1), base - s * .1 + Math.sin(t * Math.PI * 2.2 + .5) * s * .16 * t - t * t * s * .25, s * .13 * (1 - t * .85)]); }
+    const ribbon = () => { g.beginPath(); tail.forEach(([x, y, w], k) => k ? g.lineTo(x, y - w) : g.moveTo(x, y - w)); for (let k = tail.length - 1; k >= 0; k--) g.lineTo(tail[k][0], tail[k][1] + tail[k][2]); g.closePath(); };
+    const lw = Math.max(1, s * .035);
+    g.lineWidth = lw * 2.4; g.strokeStyle = line; ribbon(); g.stroke(); for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.beginPath(); g.rect(hx0, base - s * .2, s * 1.85, s * .2); g.stroke();
+    g.fillStyle = body; ribbon(); g.fill(); for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.fillRect(hx0, base - s * .2, s * 1.85, s * .2);
+    // lighter inner band on every lobe, then the curls
+    g.fillStyle = light; for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x - r * .12, y - r * .14, r * .62, 0, 7); g.fill(); }
+    g.strokeStyle = line; g.lineWidth = lw; for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r * .8, Math.PI * .95, Math.PI * 1.9); g.stroke(); spiral(g, x + r * .18, y + r * .12, r * .48, 1.4, Math.random() < .5 ? 1 : -1); }
+    g.strokeStyle = stripe; g.lineWidth = lw * 1.3; g.beginPath(); tail.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    g.strokeStyle = line; g.lineWidth = lw; const tp = tail[tail.length - 1]; spiral(g, tp[0] + s * .06, tp[1] - s * .06, s * .1, 1.3, -1);
+    return { img: c, w: Wd, h: Hd };
   }
   // a takawo house, re-dressed as a pale hill cottage: flat gable, shaded side wall, tin roof, window dots
   function house(g, x, y, w, depth) {
@@ -2152,7 +2182,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     const [c0, g0] = layer(), [c1, g1] = layer(), [c2, g2] = layer(); L0 = c0; L1 = c1; L2 = c2;
     // the sky, sun, moon and range are drawn behind the town each frame (see frame); here only their geometry
     const tall = ph > W * 1.1, mBase = ph * (tall ? .4 : .42), rH = tall ? W * .19 : Math.min(ph * .26, W * .125);
-    geo = { tall, mBase, rH, sea: mBase + ph * .02, Hb: Math.min(ph, mBase + ph * .26), ph }; seed = Math.random() * 1e9 | 0; moodC = []; wins = []; gIdx = new Map([[g0, 0], [g1, 1], [g2, 2]]);
+    geo = { tall, mBase, rH, sea: mBase + ph * .02, Hb: Math.min(ph, mBase + ph * .26), ph }; seed = Math.random() * 1e9 | 0; moodC = []; nearA = -1; wins = []; gIdx = new Map([[g0, 0], [g1, 1], [g2, 2]]);
     stars = []; for (let i = 0, n = Math.round(W * mBase / 2600); i < n; i++) stars.push({ x: R(0, W), y: R(border, mBase - rH * .5), r: R(.5, 1.6), ph: R(0, 7) });
     // rolling hills stepping forward: blue-green far, deep green near; one carries tea rows
     [['#6f8f8a', .5, .006, 0], ['#557c6c', .535, .008, 2], ['#41684f', .565, .01, 4], ['#34553f', .59, .012, 1]].forEach(([c, yb, f, ph2], i) => {
@@ -2168,7 +2198,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     g0.fillStyle = C.f0; poly(g0, [[-20, H], ...hill, [W + 20, H]]); g0.fill();
     for (let x = 0; x < W; x += unit * R(.35, .6)) clump(g0, x, hillY(x) + unit * .1, unit * R(.3, .5), .7);
     // drifting cloud bars, flat like a screen print
-    for (let i = 0, n = Math.max(4, Math.round(W / 220)); i < n; i++) clouds.push({ x: R(0, W), y: R(mBase - ph * .12, mBase + ph * .1), w: R(W * .12, W * .3), h: R(ph * .012, ph * .028), v: R(.08, .2), a: R(.75, .95) });
+    for (let i = 0, n = Math.max(3, Math.round(W / 300)); i < n; i++) { const tc = tCloud(Math.max(20, Math.min(W * R(.04, .065), unit * 1.4)), TPAL[i % TPAL.length]); clouds.push({ ...tc, x: R(0, W), y: Math.max(border + ph * .02, R(border + ph * .06, geo.mBase + ph * .06) - tc.h * .8), v: R(.06, .16), a: 1, ph: R(0, 7) }); }
     // rows of houses climbing the hill (takawo's rows), clumps and cypresses between and in front
     const y0 = ph * .56, rows = []; for (let y = y0, ys; y < ph * 1.04; y += ys) { rows.push(y); ys = map(y, y0, ph, ph / 24, ph / 9); }
     const n = rows.length, k1 = Math.max(2, Math.floor(n * .3)), k2 = Math.max(k1 + 1, Math.floor(n * .58));
@@ -2201,7 +2231,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     if (tx < -1e8) tx = W * R(.2, .7);
     built = true; gIdx = null; { const f = Math.min(5, Math.floor(tod * 6)); bake(f); bake(f + 1); }
     const ric = window.requestIdleCallback || (f => setTimeout(f, 30)), bw = builtW;
-    const more = () => { if (builtW !== bw || !built) return; for (let i = 0; i < 7; i++) if (!moodC[i]) { bake(i); ric(more); return; } checkWins(); }; ric(more);
+    ric(() => { if (builtW === bw && built) checkWins(); });
     frame(performance.now(), true);
   }
   // a stone viaduct across the valley, the track on top
@@ -2273,7 +2303,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     tod = still ? todT : tod + (todT - tod) * Math.min(1, dt * .004);
     cx.drawImage(L0, 0, 0, W, H);
-    for (const c of clouds) { c.x += (c.v + wind * 1.2) * dt * .06; if (c.x > W + c.w) c.x = -c.w; if (c.x < -c.w * 1.2) c.x = W + c.w * .2; cx.globalAlpha = c.a; cx.fillStyle = C.cloud; cx.beginPath(); cx.roundRect(c.x, c.y, c.w, c.h, c.h / 2); cx.fill(); cx.globalAlpha = 1; }
+    for (const c of clouds) { c.x += (c.v + wind * 1.2) * dt * .06; if (c.x > W + c.w * .2) c.x = -c.w; if (c.x < -c.w * 1.2) c.x = W; cx.drawImage(c.img, c.x, c.y + Math.sin(t * .0007 + c.ph) * c.h * .04, c.w, c.h); }
     cx.drawImage(L1, 0, 0, W, H);
     drawFlags(cx, t, gust * gDir + tilt * .6, true);
     drawTrain(cx, tx, t);
@@ -2295,8 +2325,14 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     sky(t);
     if (!still && !once) raf = requestAnimationFrame(frame); else if (!still && vis && !raf) raf = requestAnimationFrame(frame);
   }
+  let nearA = -1;
+  function keepNear(a) {        // prepare the next mood either side in idle time; let go of the far ones to save memory
+    if (a === nearA) return; nearA = a; for (let i = 0; i < 7; i++) if (moodC[i] && (i < a - 1 || i > a + 2)) moodC[i] = null;
+    const ric = window.requestIdleCallback || (f => setTimeout(f, 30)), bw = builtW;
+    [a + 2, a - 1].forEach(i => { if (i >= 0 && i < 7) ric(() => { if (builtW === bw && nearA === a) bake(i); }); });
+  }
   function sky(t) {
-    const f = tod * 6, a = Math.min(5, Math.floor(f)), fr = f - a, A = MOODS[a], B = MOODS[a + 1], { mBase, rH, Hb } = geo;
+    const f = tod * 6, a = Math.min(5, Math.floor(f)), fr = f - a; keepNear(a); const A = MOODS[a], B = MOODS[a + 1], { mBase, rH, Hb } = geo;
     const na = clamp01((tod - .55) / .35), ta = A.tint[1] + (B.tint[1] - A.tint[1]) * fr;
     cx.save(); cx.beginPath(); cx.rect(pic[0], pic[1], pic[2], pic[3]); cx.clip();
     if (ta > .003) { cx.globalCompositeOperation = 'source-atop'; cx.globalAlpha = ta; cx.fillStyle = mix(A.tint[0], B.tint[0], fr); cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
@@ -2305,8 +2341,11 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       for (const w of wins) { if (!w.ok || (w.x + w.w > lo && w.x < hi && w.y + w.h > tyT && w.y < tyB)) continue;
         cx.globalAlpha = na * .16 * (1 - w.k * .5); cx.fillStyle = '#ffb347'; cx.fillRect(w.x - w.w * .8, w.y - w.h * .6, w.w * 2.6, w.h * 2.2);
         cx.globalAlpha = na * (1 - w.k * .45); cx.fillStyle = '#ffd27a'; cx.fillRect(w.x - .3, w.y - .3, w.w + .6, w.h + .6); }
-      const hx2 = tx + dir * tU * .02, hy = trackY - tU * .49, hg = cx.createRadialGradient(hx2, hy, 0, hx2, hy, tU * 1.4);
-      hg.addColorStop(0, 'rgba(255,236,170,.75)'); hg.addColorStop(1, 'rgba(255,236,170,0)'); cx.globalAlpha = na; cx.fillStyle = hg; cx.fillRect(hx2 - tU * 1.4, hy - tU * 1.4, tU * 2.8, tU * 2.8);
+      // the headlamp throws a cone of light ahead along the line, fading out, with a small hot glow at the lamp
+      const lx = tx - dir * tU * .03, ly = trackY - tU * .49, len = tU * 4.2, ex = lx + dir * len;
+      const bg = cx.createLinearGradient(lx, ly, ex, ly); bg.addColorStop(0, 'rgba(255,238,175,.62)'); bg.addColorStop(.45, 'rgba(255,232,165,.22)'); bg.addColorStop(1, 'rgba(255,232,165,0)');
+      cx.globalAlpha = na; cx.fillStyle = bg; cx.beginPath(); cx.moveTo(lx, ly - tU * .035); cx.lineTo(ex, ly - tU * .38); cx.lineTo(ex, ly + tU * .62); cx.lineTo(lx, ly + tU * .035); cx.closePath(); cx.fill();
+      const lg = cx.createRadialGradient(lx, ly, 0, lx, ly, tU * .22); lg.addColorStop(0, 'rgba(255,248,215,.95)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); cx.fillStyle = lg; cx.fillRect(lx - tU * .22, ly - tU * .22, tU * .44, tU * .44);
       cx.globalAlpha = 1;
     }
     // everything behind the town, painted back to front with destination-over
@@ -2404,7 +2443,7 @@ document.addEventListener('visibilitychange', () => document.querySelectorAll('[
 
 
 /* lightbox: videos one per work; the engine steps through its pages */
-const seq = WORKS.flatMap((w, i) => w.stills ? w.stills.map((s, j) => s.startsWith('v:') ? { i, j, t: `${w.title}${w.rest} · ${w.captions[j]}`, vid: `media/${s.slice(2)}.mp4`, poster: `media/${s.slice(2)}.jpg` } : ({ i, j, t: `${w.title}${w.rest} · ${w.captions ? w.captions[j] : 'page ' + (j + 1)}`, img: `media/${s}.jpg` })) : [{ i, j: 0, t: w.title + w.rest, vid: `media/${w.id}.mp4`, poster: `media/${w.id}.jpg` }]);
+const seq = WORKS.flatMap((w, i) => w.stills ? w.stills.map((s, j) => s.startsWith('v:') ? { i, j, t: `${w.title}${w.rest} · ${w.captions[j]}`, vid: vp(s.slice(2)), poster: `media/${s.slice(2)}.jpg` } : ({ i, j, t: `${w.title}${w.rest} · ${w.captions ? w.captions[j] : 'page ' + (j + 1)}`, img: `media/${s}.jpg` })) : [{ i, j: 0, t: w.title + w.rest, vid: vp(w.id), poster: `media/${w.id}.jpg` }]);
 let cur = 0;
 function show(k) {
   cur = (k + seq.length) % seq.length;
