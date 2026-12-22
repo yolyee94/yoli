@@ -28,6 +28,7 @@ nav .wrap{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);fle
 nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 nav .links a{text-decoration:none;font-weight:700;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center}
 nav .links a:hover{background:var(--a);color:var(--ink)}
+nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:11px;background:var(--ink);clip-path:polygon(0 0,100% 0,100.00% 35%,98.33% 59%,96.67% 31%,95.00% 67%,93.33% 2%,91.67% 52%,90.00% 6%,88.33% 74%,86.67% 17%,85.00% 20%,83.33% 39%,81.67% 34%,80.00% 29%,78.33% 84%,76.67% 21%,75.00% 59%,73.33% 10%,71.67% 69%,70.00% 32%,68.33% 35%,66.67% 18%,65.00% 60%,63.33% 13%,61.67% 46%,60.00% 27%,58.33% 28%,56.67% 2%,55.00% 15%,53.33% 22%,51.67% 42%,50.00% 26%,48.33% 59%,46.67% 7%,45.00% 79%,43.33% 12%,41.67% 20%,40.00% 6%,38.33% 35%,36.67% 34%,35.00% 14%,33.33% 39%,31.67% 44%,30.00% 23%,28.33% 91%,26.67% 25%,25.00% 29%,23.33% 5%,21.67% 80%,20.00% 17%,18.33% 18%,16.67% 3%,15.00% 47%,13.33% 1%,11.67% 53%,10.00% 2%,8.33% 41%,6.67% 21%,5.00% 16%,3.33% 26%,1.67% 23%,0.00% 13%);pointer-events:none}
 .sup{min-height:44px;padding:0 16px;border:2px solid var(--paper);background:var(--a);color:var(--ink);font:400 15px "Black Ops One","Archivo Black",sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--paper)}
 .sup:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--paper)}
 
@@ -74,6 +75,10 @@ h2{margin:0 0 clamp(28px,4vw,56px)}
 .work:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 .work:nth-child(even) .media{order:2}
 .media{display:flex;justify-content:center;position:relative}
+.media.pr{opacity:0;scale:1.07;translate:0 26px;rotate:1.5deg}
+.media.pr .cut::after{translate:30px 26px}
+.media.go{transition:opacity .45s ease,scale .75s cubic-bezier(.2,1.5,.4,1),translate .75s cubic-bezier(.2,1.5,.4,1),rotate .9s cubic-bezier(.2,1.6,.4,1)}
+.media.go .cut::after{transition:translate .9s cubic-bezier(.3,1.6,.4,1) .12s}
 .media::before{content:"";position:absolute;z-index:0;inset:12% -3% -7% 10%;background:var(--hl);border:3px solid var(--ink);transform:rotate(-3deg)}
 .work:nth-child(even) .media::before{inset:-6% 12% 14% -3%;border-radius:0 0 50% 50%/0 0 30% 30%;background:var(--hl) radial-gradient(var(--ink) 1.5px,transparent 1.7px) 0 0/16px 16px}
 #ws{position:absolute;inset:0;pointer-events:none}
@@ -98,6 +103,10 @@ h2{margin:0 0 clamp(28px,4vw,56px)}
 .contact .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .contact .k{font:400 16px "Permanent Marker",cursive;color:var(--c);min-width:5.5em}
 .contact a{overflow-wrap:anywhere}
+@media(min-width:761px){.contact .row a{font-size:clamp(17px,1.5vw,21px);padding:4px 10px;box-shadow:4px 4px 0 var(--paper);transition:rotate .3s cubic-bezier(.2,1.8,.4,1),translate .3s cubic-bezier(.2,1.8,.4,1)}.contact .row a:hover{rotate:-2deg;translate:0 -3px}}
+/* keep the works clear of the round Visual play button on desktop */
+@media(min-width:761px){#list{padding-right:clamp(0px,calc(190px - (100vw - 1240px) / 2),190px)}}
+@media(hover:hover) and (min-width:761px){#list .media .cut{transition:rotate .4s cubic-bezier(.2,1.6,.4,1),scale .4s cubic-bezier(.2,1.6,.4,1)}#list .media:hover>.cut,#list .media:hover .shots .cut:nth-child(1),#list .media:hover .pages .cut:nth-child(1){rotate:-1deg;scale:1.018}}
 .cp{min-height:44px;padding:0 14px;border:2px solid var(--paper);background:transparent;color:var(--paper);font:400 14px "Special Elite","Courier Prime",monospace;cursor:pointer}
 .cp:hover{background:var(--paper);color:var(--ink)}
 .pages{position:relative;width:min(100%,520px);aspect-ratio:1/1.05}
@@ -227,6 +236,48 @@ body.beat .tape{translate:0 calc(var(--kick,0) * -5px)}
 .btn,.sup{border-radius:3px 14px 4px 18px/16px 3px 14px 4px;letter-spacing:.02em}
 .btn:nth-of-type(2n){rotate:-1.6deg;box-shadow:6px 4px 0 var(--ink)}
 .btn:nth-of-type(3n){rotate:1.3deg;box-shadow:3px 6px 0 var(--ink)}
+
+/* Play with the page: a tab that deals the tools out in a fan of cards (right centre on desktop, bottom centre on phone) */
+.tools{width:0;height:0;padding:0;border:0;background:none;box-shadow:none;transform:none;display:block;max-width:none}
+.tools .grp,.tools.shut .grp{display:contents}
+.tools .grp>button{position:absolute;right:0;top:-22px;min-height:44px;white-space:nowrap;border:2px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink);transform-origin:right center;
+  transform:scale(var(--fs,1)) rotate(var(--ang,0deg)) translateX(calc(-1 * var(--rad,0px)));opacity:1;
+  transition:transform .6s cubic-bezier(.2,1.35,.4,1) var(--d,0ms),opacity .25s ease var(--d,0ms),background .15s}
+.tools.shut .grp>button{transform:scale(calc(var(--fs,1) * .55)) rotate(var(--ang0,0deg)) translateX(-14px);opacity:0;pointer-events:none;transition-delay:var(--dc,0ms)}
+.tools .grp>button.rt{right:auto;left:0;transform-origin:left center;transform:scale(var(--fs,1)) rotate(var(--ang,0deg)) translateX(var(--rad,0px))}
+.tools.shut .grp>button.rt{transform:scale(calc(var(--fs,1) * .55)) rotate(var(--ang0,0deg)) translateX(14px)}
+.tools .grp>button:hover{background:var(--c)}
+.tools .grp>button[aria-pressed=true]:not(.sw){background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:4px 4px 0 var(--a)}
+.tools .grp>button[aria-pressed=true]:not(.sw):hover{background:var(--ink)}
+.tools .grp>button.sw[aria-pressed=true]{outline:none;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink),3px 3px 0 6px var(--ink)}
+.tools .sw{width:44px;border-radius:50%!important}
+#tOpen{position:absolute;left:0;top:0;translate:-50% -50%;width:var(--tb,110px);height:var(--tb,110px);min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.05;white-space:normal;z-index:2;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);letter-spacing:.03em;font-size:17px;overflow:visible;transition:scale .25s cubic-bezier(.2,1.6,.4,1),rotate .4s cubic-bezier(.2,1.6,.4,1)}
+#tOpen:hover{scale:1.07;rotate:-6deg}
+.tools:not(.shut) #tOpen{rotate:8deg}
+/* the little critter on the Visual play button: bobs, glances around, and every few seconds hops and waves for attention */
+.crit{position:absolute;top:-34px;left:-2px;width:50px;height:50px;pointer-events:none;transform-origin:50% 100%;animation:critBob 6s ease-in-out infinite;transition:scale .3s cubic-bezier(.3,1.6,.4,1),opacity .2s}
+.crit svg{width:100%;height:100%;overflow:visible}
+.crit .arm{transform-origin:33px 23px;animation:critWave 6s ease-in-out infinite}
+.crit .props>g{display:none}.crit .props>g.on{display:inline}
+.crit .pu{fill:#141414;animation:critLook 6s ease-in-out infinite}
+.crit .lid{transform-origin:20px 19px;animation:critBlink 4.3s steps(1) infinite;fill:#ffd23a}
+.tools:not(.shut) .crit{scale:0;opacity:0}
+#tOpen:hover .crit{animation-duration:1.6s}
+@keyframes critBob{0%,60%,100%{translate:0 0;rotate:0deg}30%{translate:0 -2px;rotate:-3deg}70%{translate:0 -16px;rotate:-10deg}76%{translate:0 0;rotate:4deg;scale:1.12 .88}82%{translate:0 -9px;rotate:6deg;scale:1}88%{translate:0 0;rotate:0deg}}
+@keyframes critWave{0%,66%,92%,100%{rotate:0deg}70%{rotate:-38deg}74%{rotate:12deg}78%{rotate:-38deg}82%{rotate:12deg}86%{rotate:-30deg}}
+@keyframes critLook{0%,20%{translate:0 0}25%,45%{translate:-1.6px .4px}50%,64%{translate:1.6px -.6px}68%,90%{translate:-.4px -1.4px}}
+@keyframes critBlink{0%,92%{scale:1 0}93%,97%{scale:1 1}}
+@media(prefers-reduced-motion:reduce){.crit,.crit .arm,.crit .pu,.crit .lid{animation:none}}
+.tools.shut .tip{display:none}
+@media(min-width:761px){
+  .tools{top:50%;bottom:auto;right:70px}
+  .tools .tip{position:fixed;right:18px;bottom:18px;left:auto;top:auto;margin:0;max-width:min(520px,60vw);white-space:normal}
+}
+@media(max-width:760px){
+  .tools{left:50%;right:auto;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));--tb:96px}
+  #tOpen{font-size:16px}
+  .tools .tip{position:fixed;left:12px;right:12px;top:auto;bottom:calc(var(--fanH,330px) + 16px);width:auto;margin:0;white-space:normal;font-size:12px}
+}
 .tools button:nth-child(3n){rotate:-1.2deg}.tools button:nth-child(4n+1){rotate:.9deg}
 h2.ransom span:nth-child(3n){text-shadow:-2px 1px 0 rgba(26,155,230,.55)}
 h2.ransom span:nth-child(4n+1){text-shadow:2px -1px 0 rgba(232,38,28,.55)}
@@ -308,6 +359,7 @@ dialog::backdrop{background:rgba(20,20,20,.94)}
 .lb header b{font:400 24px "Abril Fatface",serif}
 .lb .stage{display:grid;place-items:center;min-height:0}
 .lb video,.lb img{max-height:100%;max-width:100%;object-fit:contain}
+@media(min-width:761px){.lb video,.lb img{max-height:min(78vh,100%);max-width:min(1100px,88vw);border:6px solid var(--paper);box-shadow:10px 10px 0 var(--a);rotate:-.4deg;background:#000}}
 .lb .bar{display:flex;justify-content:center;gap:12px}
 .lb .btn{color:var(--ink);box-shadow:5px 5px 0 var(--a)}
 
@@ -391,7 +443,7 @@ dialog::backdrop{background:rgba(20,20,20,.94)}
 <div id="stamps" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <div class="tools shut" role="toolbar" aria-label="Play with the page">
-  <button id="tOpen" aria-expanded="false">Play with the page ✎</button>
+  <button id="tOpen" aria-expanded="false" aria-label="Visual play: play with the page"><span class="vlbl">Visual play</span><span class="crit" aria-hidden="true"><svg viewBox="0 0 40 40"><g class="arm"><path d="M33 23q6-3 6-10" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/><g class="props" transform="translate(39 11) scale(1.75) translate(-38.5 -8)"><g><rect x="35.5" y="1" width="5" height="12" rx="1.5" fill="#e8261c" stroke="#141414" stroke-width="1.6"/><path d="M36 1l2-4 2 4z" fill="#141414"/></g><g><rect x="34" y="2" width="8" height="12" rx="2" fill="#3ec9c0" stroke="#141414" stroke-width="1.6"/><rect x="36.5" y="-1.5" width="3" height="3.5" fill="#141414"/><path d="M34 7h8" stroke="#141414" stroke-width="1.2"/></g><g><circle cx="38.5" cy="8" r="5.5" fill="#ffd23a" stroke="#141414" stroke-width="1.6"/><circle cx="38.5" cy="8" r="2.2" fill="#fff" stroke="#141414" stroke-width="1.2"/></g><g><circle cx="38" cy="9" r="5.5" fill="#141414"/><circle cx="36" cy="7" r="1.4" fill="#fff" opacity=".55"/><path d="M40.5 4.5q2-4 5-3" stroke="#141414" stroke-width="1.6" fill="none"/><circle cx="45.6" cy="1.4" r="1.5" fill="#ff7a2f"/></g><g><path d="M32.5 8q5-5.5 10.5 0q-5.5 5.5-10.5 0z" fill="#ff8a3d" stroke="#141414" stroke-width="1.4"/><path d="M43 8l4.5-3.5v7z" fill="#ff8a3d" stroke="#141414" stroke-width="1.4" stroke-linejoin="round"/><circle cx="35.5" cy="7.2" r="1" fill="#141414"/></g><g><path d="M38 -3v6" stroke="#141414" stroke-width="1.5" stroke-dasharray="1.6 1.2"/><circle cx="38" cy="8.5" r="5.5" fill="#8b8580" stroke="#141414" stroke-width="1.6"/><circle cx="36.2" cy="6.6" r="1.5" fill="#fff" opacity=".5"/></g></g></g><path d="M20 3c8 4 15 10 15 19 0 8-6 14-15 14S5 30 5 22C5 13 12 7 20 3z" fill="#ffd23a" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="20" r="5" fill="#fff" stroke="#141414" stroke-width="2"/><circle cx="26" cy="20" r="5" fill="#fff" stroke="#141414" stroke-width="2"/><circle class="pu" cx="14.5" cy="20.5" r="2.3"/><circle class="pu" cx="26.5" cy="20.5" r="2.3"/><g class="lid"><rect x="8.5" y="14.5" width="11" height="11" rx="5.5"/><rect x="20.5" y="14.5" width="11" height="11" rx="5.5"/></g><path d="M15.5 29q4.5 3 9 0" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/><path d="M9 33l-2 4M31 33l2 4" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/></svg></span></button>
   <div class="grp"><button data-mode="draw" aria-pressed="false">Marker</button><button data-mode="spray" aria-pressed="false">Spray</button><button data-mode="tape" aria-pressed="false">Tape</button><button data-mode="cable" aria-pressed="false">Cable</button><button data-mode="letters" aria-pressed="false">Letters</button><button data-mode="stamp" aria-pressed="false">Stamp</button><button data-mode="bomb" aria-pressed="false">Bomb</button><button data-mode="zap" aria-pressed="false">Zap</button></div>
   <div class="grp"><button class="sw" data-ink="#e8261c" aria-pressed="true" aria-label="Red ink" style="background:#e8261c"></button><button class="sw" data-ink="#141414" aria-pressed="false" aria-label="Black ink" style="background:#141414"></button><button class="sw" data-ink="#ffd23a" aria-pressed="false" aria-label="Yellow ink" style="background:#ffd23a"></button><button class="sw" data-ink="#1a9be6" aria-pressed="false" aria-label="Blue ink" style="background:#1a9be6"></button><button id="tUndo">Undo</button><button id="tClear">Clear</button></div>
   <div class="grp"><button id="tScatter">Scatter</button><button id="tConf" aria-pressed="false">Confetti</button><button id="tXerox" aria-pressed="false">Photocopy</button><button id="tSound" aria-pressed="false">Sound</button><button id="tGrav" aria-pressed="false">Gravity</button><button id="tVortex" aria-pressed="false">Vortex</button><button id="tRats" aria-pressed="false">Rats</button><button id="tBeat" aria-pressed="false">Beat</button><button id="tMag" aria-pressed="false">Magnet</button><button id="tTilt" aria-pressed="false">Tilt</button><button id="tFlood" aria-pressed="false">Flood</button><button id="tSmoke" aria-pressed="false">Smoke</button><button id="tWreck" aria-pressed="false">Wrecking ball</button><button id="tJelly" aria-pressed="false">Jelly</button></div>
@@ -650,7 +702,37 @@ function setMode(m) {
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 document.querySelectorAll('.sw').forEach(b => b.onclick = () => { inkCol = b.dataset.ink; document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); if (mode !== 'draw' && mode !== 'spray') setMode('draw'); });
-$('tOpen').onclick = () => { const t = $('tOpen').parentElement, shut = t.classList.toggle('shut'); $('tOpen').setAttribute('aria-expanded', !shut); $('tOpen').textContent = shut ? 'Play with the page ✎' : 'Hide tools'; document.body.classList.toggle('playing', !shut); if (shut) setMode(''); };
+// lay the tool cards out in fanned rings around the tab: opening left on desktop, upward on phone.
+// Each ring grows its radius until its cards fit the screen, measured from the real card widths.
+function fanTools() {
+  const t = $('tOpen').parentElement, desk = matchMedia('(min-width: 761px)').matches, g = [...t.querySelectorAll('.grp')];
+  const toys = [...g[2].children], rings = desk ? [[...g[1].children], [...g[0].children], toys] : [[...g[1].children], [...g[0].children], toys.slice(0, 8), toys.slice(8)];
+  const fs = desk ? Math.min(1, (innerHeight / 2 - 24) / 400, (innerWidth * .55) / 430) : Math.min(.86, innerWidth / 440);
+  const base = desk ? 0 : Math.PI / 2, lim = desk ? innerHeight / 2 - 14 : innerWidth / 2 - 6, gap = desk ? 50 : 46;
+  let R = desk ? 76 : 66;
+  rings.forEach((bs, ring) => {
+    const n = bs.length, w = bs.map(b => b.offsetWidth || 90);
+    let span = 0, ok = false;
+    for (let tries = 0; tries < 60 && !ok; tries++) {
+      span = Math.min(desk ? 2.65 : 2.9, (n - 1) * gap / R); ok = true;
+      for (let k = 0; k < n; k++) { const a = n > 1 ? span * (k / (n - 1) - .5) : 0, th = base + a, ext = (R + w[k]) * fs * (desk ? Math.abs(Math.sin(th)) : Math.abs(Math.cos(th)));
+        if (ext > lim) { ok = false; break; } }
+      if (!ok) R += 10;
+    }
+    bs.forEach((b, k) => { const a = n > 1 ? span * (k / (n - 1) - .5) : 0, flip = base + a > Math.PI / 2 + .01;   // cards past upright are mirrored so their labels never read upside down
+      b.classList.toggle('rt', flip); const sh = flip ? -Math.PI : 0;
+      b.style.setProperty('--ang', (base + a + sh).toFixed(3) + 'rad'); b.style.setProperty('--ang0', (base + a * .15 + sh).toFixed(3) + 'rad'); b.style.setProperty('--rad', R + 'px'); b.style.setProperty('--fs', fs.toFixed(3));
+      b.style.setProperty('--d', (ring * 70 + k * 22) + 'ms'); b.style.setProperty('--dc', ((rings.length - 1 - ring) * 40 + (n - k) * 10) + 'ms'); b.style.setProperty('rotate', '0deg'); });
+    R += Math.max(...w) + 14;
+  });
+  t.style.setProperty('--fanH', Math.round(R * fs + 40) + 'px');
+}
+fanTools(); addEventListener('resize', fanTools);
+// the critter holds up a different tool each time it hops for attention
+(() => { const c = document.querySelector('#tOpen .crit'); if (!c) return; const ps = c.querySelectorAll('.props>g'); let i = Math.random() * ps.length | 0;
+  const show = () => ps.forEach((p, k) => p.classList.toggle('on', k === i)); show();
+  c.addEventListener('animationiteration', e => { if (e.animationName === 'critBob') { i = (i + 1) % ps.length; show(); } }); })();
+$('tOpen').onclick = () => { const t = $('tOpen').parentElement, shut = t.classList.toggle('shut'); $('tOpen').setAttribute('aria-expanded', !shut); $('tOpen').querySelector('.vlbl').textContent = shut ? 'Visual play' : 'Close'; document.body.classList.toggle('playing', !shut); if (shut) setMode(''); };
 setMode('');
 
 /* items: stamps, tape strips and stuck-on letters, all draggable */
@@ -1839,7 +1921,11 @@ function annotate() {
     const fr = String(Math.floor(R(10, 99))).padStart(2, '0');
     tc.textContent = `${String(i + 1).padStart(2, '0')}A ▸ 00:0${i % 6}:${fr}:${String(Math.floor(R(0, 24))).padStart(2, '0')}   TD · LIVE · ${(w.specs || [])[1] || ''}`.toUpperCase();
     // a scratchy barcode at the far corner
-    const bx = cx + cw - 96, by = cy + ch + 44; let x = 0; const bars = el2('g', { fill: 'currentColor', style: 'color:var(--ink)' }, svg);
+    const bx = cx + cw - 96, by = cy + ch + 44;
+    // a dashed cut-here line with scissors running from the timecode to the barcode
+    { let tw = 0; try { tw = tc.getComputedTextLength(); } catch (e) {} tw = Math.max(tw, tc.textContent.length * 12 * .62); const x0 = cx + 4 + tw + 18, x1 = bx - 14, yy = cy + ch + 54;
+      if (x1 - x0 > 60) { el2('line', { x1: x0 + 18, y1: yy, x2: x1, y2: yy, stroke: 'var(--ink)', 'stroke-width': '1.3', 'stroke-dasharray': '6 5', opacity: '.55' }, svg);
+        const sc = el2('text', { x: x0, y: yy + 5, 'font-size': '15', fill: 'var(--ink)', opacity: '.7' }, svg); sc.textContent = '✂'; } } let x = 0; const bars = el2('g', { fill: 'currentColor', style: 'color:var(--ink)' }, svg);
     while (x < 90) { const bw = pick([1, 1, 2, 3, 4]); if (Math.random() > .3) el2('rect', { x: bx + x, y: by, width: bw, height: 16 }, bars); x += bw + 1.5; }
     // a hand-drawn cross and a circled number by the corner
     const kx = side > 0 ? cx - 22 : cx + cw + 22, ky = cy + 18, k = el2('g', { fill: 'none', stroke: 'var(--ink)', 'stroke-width': '2', 'stroke-linecap': 'round' }, svg);
@@ -2011,8 +2097,8 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
   const C = {
     paper: '#efe6d3', sky: ['#4b72bd', '#5a82c8', '#6b91d0', '#7fa2d8'], snow: '#f5eee8', snowPink: '#f3d3cd', snowLil: '#bdb1d3', rock: '#9389b4',
     haze: '#c2b1cf', ridge: ['#a58cb9', '#9a6c97', '#a6587a', '#7c5a86', '#5e4a6e'], f0: '#232b25', f1: '#2e3d2f', f2: '#3e5a3c', f3: '#5f8a51', f4: '#9fbf78',
-    walls: ['#e9e2f0', '#f0e7d6', '#dcd5ea', '#e6dccb', '#d3cde6'], roofs: ['#c45a48', '#5d7e55', '#8f8fb9', '#b9685a', '#7d8cb5', '#c45a48'],
-    winOn: '#f2b35a', winOff: '#5d5f86', stone: '#8b8580', stoneD: '#6c6762', stoneL: '#aaa39b', rail: '#7a4f3a',
+    walls: ['#f3ead6', '#faf5ec', '#f4dfa6', '#f2d4b8', '#eccfc6', '#e3e6ea', '#f6efe0'], roofs: ['#ee7a3c', '#e2483a', '#d6693f', '#f2a067', '#6d7480', '#7d8fb0', '#e8b23e', '#c98a5a', '#e2483a', '#ee7a3c'],
+    winOn: '#f2b35a', winOff: '#4a5a78', stone: '#8b8580', stoneD: '#6c6762', stoneL: '#aaa39b', rail: '#7a4f3a',
     blue: '#3f6fa8', blueD: '#2c5384', stripe: '#e9eef5', glass: '#cfe0ef', black: '#1e1f24', yel: '#f2b33a', brown: '#8a4a2c', cloud: '#f2ece4'
   };
   const FLAGC = ['#3f6fa8', '#f2ece4', '#c45a48', '#5d7e55', '#f2b33a'];
@@ -2041,6 +2127,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
   const KJ = [[.02, .05], [.04, .42], [.08, .32], [.12, .5], [.16, .58], [.19, .74], [.22, .64], [.25, .47], [.29, .83], [.33, .8], [.37, .67], [.41, .86], [.44, .93], [.48, 1], [.52, .78], [.56, .54], [.6, .44], [.63, .72], [.66, .58], [.7, .5], [.74, .34], [.78, .38], [.82, .3], [.86, .54], [.89, .38], [.92, .14], [.945, .3], [.98, .05]];
   // on a narrow phone poster the same skyline with fewer, broader peaks, so it stays a wide wall and not needles
   const KJ_PHONE = [[.02, .05], [.08, .3], [.16, .56], [.22, .62], [.3, .82], [.38, .66], [.45, .92], [.51, 1], [.58, .52], [.65, .66], [.73, .36], [.83, .5], [.91, .18], [.98, .05]];
+  let ff = [], shoot = null;
   let geo = null, moodC = [], seed = 1, tod = .5, todT = .5, wins = [], stars = [], gIdx = null;
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -2084,10 +2171,6 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       g.fillStyle = P.cl[row]; g.beginPath(); g.moveTo(-20, Hb + 10);
       for (let x = -20; x <= W + 20; x += W / 30) g.lineTo(x, y - Math.abs(Math.sin(x * .03 + row * 2)) * ph * .016 + R(-1, 1) * ph * .003);
       g.lineTo(W + 20, Hb + 10); g.closePath(); g.fill();
-      if (row === 2) {          // the front row gets thangka scallops with curls
-        const sr = Math.max(7, ph * .022), lc = mix(P.cl[0], P.hill, .45); g.strokeStyle = lc; g.lineWidth = Math.max(1, sr * .1); g.lineCap = 'round';
-        for (let x = R(-sr, 0); x < W + sr; x += sr * R(1.5, 2.1)) { const yy = y + R(-.3, .4) * sr; g.fillStyle = P.cl[2]; g.beginPath(); g.arc(x, yy, sr, Math.PI, 0); g.fill(); g.beginPath(); g.arc(x, yy, sr, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); spiral(g, x + sr * .15, yy + sr * .05, sr * .55, 1.3, Math.random() < .5 ? 1 : -1); }
-      }
     }
     // layered foothills in front, like the blue ridges below the snow
     P.rid.forEach((c, i) => { const yb = sea + ph * (.05 + i * .03); g.fillStyle = c; poly(g, [[-20, Hb + 10], ...smooth(jag(-20, W + 20, x => yb + Math.sin(x * (.005 + i * .002) + i * 2) * ph * .025 - (x / W) * ph * .02 * (i % 2 ? 1 : -1), 40, ph * .006), 2), [W + 20, Hb + 10]]); g.fill(); });
@@ -2114,48 +2197,85 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     wins.push({ li: gIdx.get(g), x: Math.min(a.x, b.x) / dpr, y: Math.min(a.y, b.y) / dpr, w: Math.abs(b.x - a.x) / dpr, h: Math.abs(b.y - a.y) / dpr, c: hx(col), k, ok: false });
   }
   // Thangka clouds: a scalloped head of lobes with spiral curls, a fine outline, and a long wavy ribbon tail
-  const TPAL = [['#2f8f8a', '#5fb3a6', '#d9b25a', '#1f6e6c'], ['#f2b98a', '#fbd9b4', '#d9523a', '#e8743f'], ['#bfe3dc', '#e6f4ef', '#4f9a90', '#8cc9bf'], ['#f6e3c8', '#fff3e2', '#c08a45', '#e3b27c']];
+  const TPAL = [['#f6ead8', '#f6ead8', '#cdb390', '#cdb390']];   // one colour: soft cream with a warm outline
   function spiral(g, x, y, r, turns, sgn) { g.beginPath(); for (let a = 0; a <= turns * Math.PI * 2; a += .2) { const rr = r * (1 - a / (turns * Math.PI * 2)); g.lineTo(x + Math.cos(a * sgn) * rr, y + Math.sin(a * sgn) * rr); } g.stroke(); }
   function tCloud(s, pal) {
-    const [body, light, line, stripe] = pal, tailL = s * R(1.4, 2.4), Wd = s * 2.3 + tailL, Hd = s * 1.5;
+    // three kinds, kept simple: 0 = puff with a ribbon tail, 1 = puff alone, 2 = a thin ribbon wisp curled at both ends
+    const [body, light, line, stripe] = pal, kind = 1;   // puffs only: no tails or wisps
+    const tailL = kind === 0 ? s * R(1.2, 2) : kind === 2 ? s * R(2.2, 3.4) : 0, Wd = (kind === 2 ? s * .6 : s * 1.9) + tailL + s * .3, Hd = s * 1.25;
     const c = document.createElement('canvas'), q = Math.min(dpr, 2); c.width = Math.ceil(Wd * q); c.height = Math.ceil(Hd * q);
     const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0); g.lineCap = g.lineJoin = 'round';
-    const hx0 = tailL + s * .15, base = Hd * .82, n = 4 + (Math.random() * 3 | 0), lobes = [];
-    for (let i = 0; i < n; i++) { const u = i / (n - 1), r = s * (.26 + .22 * Math.sin(Math.PI * u)) * R(.85, 1.1); lobes.push([hx0 + u * s * 1.85, base - r * R(.75, 1) - Math.sin(Math.PI * u) * s * .28, r]); }
-    for (let i = 0; i < n - 1; i++) if (Math.random() < .7) { const a = lobes[i], b = lobes[i + 1]; lobes.push([(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - s * .14, (a[2] + b[2]) * .36]); }
-    // the ribbon tail, trailing behind and curling up at its tip
-    const tail = []; for (let k = 0; k <= 30; k++) { const t = k / 30; tail.push([hx0 + s * .2 - t * (tailL + s * .1), base - s * .1 + Math.sin(t * Math.PI * 2.2 + .5) * s * .16 * t - t * t * s * .25, s * .13 * (1 - t * .85)]); }
+    const lw = Math.max(1, s * .045), hx0 = tailL + s * .15, base = Hd * .8, lobes = [];
+    if (kind !== 2) { const n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const u = i / (n - 1), r = s * (.27 + .18 * Math.sin(Math.PI * u)) * R(.85, 1.12); lobes.push([hx0 + u * s * (.55 + n * .3), base - r * .85 - Math.sin(Math.PI * u) * s * .2, r]); } }
+    const tail = []; if (tailL) for (let k = 0; k <= 24; k++) { const t = k / 24; tail.push([hx0 + s * .15 - t * tailL, base - s * .12 + Math.sin(t * Math.PI * (kind === 2 ? 2.6 : 1.8) + .4) * s * .14 - (kind === 0 ? t * t * s * .2 : 0), s * (kind === 2 ? .07 : .11) * (1 - t * .8)]); }
     const ribbon = () => { g.beginPath(); tail.forEach(([x, y, w], k) => k ? g.lineTo(x, y - w) : g.moveTo(x, y - w)); for (let k = tail.length - 1; k >= 0; k--) g.lineTo(tail[k][0], tail[k][1] + tail[k][2]); g.closePath(); };
-    const lw = Math.max(1, s * .035);
-    g.lineWidth = lw * 2.4; g.strokeStyle = line; ribbon(); g.stroke(); for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.beginPath(); g.rect(hx0, base - s * .2, s * 1.85, s * .2); g.stroke();
-    g.fillStyle = body; ribbon(); g.fill(); for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.fillRect(hx0, base - s * .2, s * 1.85, s * .2);
-    // lighter inner band on every lobe, then the curls
-    g.fillStyle = light; for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x - r * .12, y - r * .14, r * .62, 0, 7); g.fill(); }
-    g.strokeStyle = line; g.lineWidth = lw; for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r * .8, Math.PI * .95, Math.PI * 1.9); g.stroke(); spiral(g, x + r * .18, y + r * .12, r * .48, 1.4, Math.random() < .5 ? 1 : -1); }
-    g.strokeStyle = stripe; g.lineWidth = lw * 1.3; g.beginPath(); tail.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-    g.strokeStyle = line; g.lineWidth = lw; const tp = tail[tail.length - 1]; spiral(g, tp[0] + s * .06, tp[1] - s * .06, s * .1, 1.3, -1);
+    const foot = lobes.length ? [lobes[0][0], base - s * .16, lobes[lobes.length - 1][0] - lobes[0][0], s * .16] : null;
+    // outline first (thick), then the fill on top, so only the outer edge stays drawn
+    g.strokeStyle = line; g.lineWidth = lw * 2.2; if (tail.length) { ribbon(); g.stroke(); } for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } if (foot) { g.beginPath(); g.rect(...foot); g.stroke(); }
+    g.fillStyle = body; if (tail.length) { ribbon(); g.fill(); } for (const [x, y, r] of lobes) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } if (foot) g.fillRect(...foot);
+    g.strokeStyle = line; g.lineWidth = lw;
+    const curls = lobes.length ? [lobes[Math.random() * lobes.length | 0]] : []; if (lobes.length > 3 && Math.random() < .5) curls.push(lobes[lobes.length - 1]);
+    for (const [x, y, r] of curls) spiral(g, x + r * .1, y + r * .1, r * .45, 1.2, Math.random() < .5 ? 1 : -1);
+    if (tail.length) {
+      if (kind === 0) { g.strokeStyle = stripe; g.lineWidth = lw * 1.1; g.beginPath(); tail.slice(2, 18).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+      g.strokeStyle = line; g.lineWidth = lw; const tp = tail[tail.length - 1]; spiral(g, tp[0] + s * .05, tp[1] - s * .05, s * .09, 1.2, -1);
+      if (kind === 2) { const hp = tail[0]; g.fillStyle = body; g.beginPath(); g.arc(hp[0] + s * .08, hp[1] - s * .06, s * .16, 0, 7); g.fill(); g.lineWidth = lw * 1.4; g.stroke(); g.lineWidth = lw; spiral(g, hp[0] + s * .1, hp[1] - s * .05, s * .1, 1.2, 1); }
+    }
     return { img: c, w: Wd, h: Hd };
   }
-  // a takawo house, re-dressed as a pale hill cottage: flat gable, shaded side wall, tin roof, window dots
+  // a painted rooftop-town house (after DJref): low walls under big steep roofs, in three silhouettes
+  //   0 side gable (takawo's shape), 1 front gable facing you, 2 long side roof with both ends hipped
   function house(g, x, y, w, depth) {
-    const h = w * R(1.6, 2.6), w2 = R(w / 6, w / 2.4), flip = Math.random() < .5, scl = R(.85, 1.15);
-    const haze = C.haze, k = depth * .55;
-    const wall = mix(pick(C.walls), haze, k), side = mix(mix(pick(C.walls), '#6e6a92', .38), haze, k), roof = mix(pick(C.roofs), haze, k * .9);
+    const type = Math.random() < .4 ? 0 : Math.random() < .55 ? 1 : 2;
+    const h = w * R(1.25, 2), w2 = w * R(.3, .62), flip = Math.random() < .5, scl = R(.85, 1.15);
+    const haze = C.haze, k = depth * .34;
+    const wl = pick(C.walls), wall = mix(wl, haze, k), side = mix(mix(wl, '#9a7466', .3), haze, k), roof = mix(pick(C.roofs), haze, k * .9), dark = mix(C.f0, haze, k * .6);
     g.save(); g.translate(x, y); if (flip) { g.translate(w, 0); g.scale(-1, 1); } g.scale(scl, 1);
-    g.fillStyle = mix(C.f0, haze, k * .6); poly(g, [[w / 8, w2], [w / 4 + w / 8, 0], [3 * w / 4 + w / 8, 0], [w + w / 8, w2], [w + w / 8, h], [w / 8, h]]); g.fill();
-    g.fillStyle = roof; poly(g, [[w / 4, 0], [3 * w / 4, 0], [w, w2], [w / 2, w2]]); g.fill();
-    g.fillStyle = mix(roof, '#ffffff', .22); poly(g, [[w / 4, 0], [3 * w / 4, 0], [3 * w / 4 + w * .03, w2 * .14], [w / 4 + w * .03, w2 * .14]]); g.fill();
-    g.fillStyle = side; poly(g, [[w / 2, w2], [w, w2], [w, h], [w / 2, h]]); g.fill();
-    g.fillStyle = wall; poly(g, [[0, w2], [w / 4, 0], [w / 2, w2], [w / 2, h], [0, h]]); g.fill();
-    g.fillStyle = mix(roof, '#000000', .25); g.fillRect(w / 2, w2, w / 2, Math.max(1, w / 26));
+    const o = w / 8, ov = w * .06, eb = w2 + w * .05;
+    let wins0 = [], fy0 = w2;
+    if (type === 0) {
+      g.fillStyle = dark; poly(g, [[o, w2], [w / 4 + o, 0], [3 * w / 4 + o, 0], [w + o, w2], [w + o, h], [o, h]]); g.fill();
+      g.fillStyle = roof; poly(g, [[w / 4, 0], [3 * w / 4, 0], [w, w2], [w / 2, w2]]); g.fill();
+      g.fillStyle = mix(roof, '#ffffff', .22); poly(g, [[w / 4, 0], [3 * w / 4, 0], [3 * w / 4 + w * .03, w2 * .14], [w / 4 + w * .03, w2 * .14]]); g.fill();
+      g.fillStyle = side; poly(g, [[w / 2, w2], [w, w2], [w, h], [w / 2, h]]); g.fill();
+      g.fillStyle = wall; poly(g, [[0, w2], [w / 4, 0], [w / 2, w2], [w / 2, h], [0, h]]); g.fill();
+      g.fillStyle = mix(roof, '#000000', .25); g.fillRect(w / 2, w2, w / 2, Math.max(1, w / 26));
+      wins0 = w > unit * .9 ? [w * .09, w * .29] : [w * .19];
+    } else if (type === 1) {        // front gable: the roof is a thick inverted V framing a pale gable
+      g.fillStyle = dark; poly(g, [[-ov + o, eb], [w / 2 + o, -w * .03], [w + ov + o, eb], [w + o, eb], [w + o, h], [o, h]]); g.fill();
+      g.fillStyle = wall; g.fillRect(0, eb - 1, w, h - eb + 1);
+      g.fillStyle = side; g.fillRect(w * .8, eb, w * .2, h - eb);
+      g.fillStyle = roof; poly(g, [[-ov, eb], [w / 2, -w * .03], [w + ov, eb], [w * .88, eb], [w / 2, w * .1], [w * .12, eb]]); g.fill();
+      g.fillStyle = wall; poly(g, [[w * .12, eb], [w / 2, w * .1], [w * .88, eb]]); g.fill();
+      g.fillStyle = mix(roof, '#000000', .25); g.fillRect(-ov, eb, w + ov * 2, Math.max(1, w / 26));
+      const gw = w * .12, gc = mix(Math.random() < .4 ? C.winOn : C.winOff, haze, k * .7); g.fillStyle = gc; g.fillRect(w / 2 - gw / 2, eb * .55, gw, gw * 1.1);
+      wins0 = w > unit * .9 ? [w * .2, w * .6] : [w * .44]; fy0 = eb;
+    } else {                        // long side roof with hipped ends
+      g.fillStyle = dark; poly(g, [[w * .18 + o, 0], [w * .82 + o, 0], [w + o + ov * .4, w2], [w + o, h], [o, h], [o - ov * .4, w2]]); g.fill();
+      g.fillStyle = wall; g.fillRect(0, w2 - 1, w, h - w2 + 1);
+      g.fillStyle = side; g.fillRect(w * .82, w2, w * .18, h - w2);
+      g.fillStyle = roof; poly(g, [[w * .18, 0], [w * .82, 0], [w + ov * .4, w2], [-ov * .4, w2]]); g.fill();
+      g.fillStyle = mix(roof, '#000000', .14); poly(g, [[w * .82, 0], [w + ov * .4, w2], [w * .86, w2]]); g.fill();
+      g.fillStyle = mix(roof, '#ffffff', .2); g.fillRect(w * .2, 0, w * .6, Math.max(1, w2 * .1));
+      g.fillStyle = mix(roof, '#000000', .25); g.fillRect(-ov * .4, w2, w + ov * .8, Math.max(1, w / 26));
+      wins0 = w > unit * .9 ? [w * .12, w * .42, w * .68] : [w * .22, w * .6];
+    }
+    // a chimney on some roofs
+    if (Math.random() < .3) { const cxh = type === 1 ? w * R(.62, .74) : w * R(.5, .72), ch = w * .26, cw = w * .08, cy0 = type === 1 ? (w2 * (1 - (cxh - w / 2) / (w / 2))) - ch * .6 : -ch * .55;
+      g.fillStyle = mix(mix(wl, '#9a7466', .45), haze, k); g.fillRect(cxh, cy0, cw, ch); g.fillStyle = dark; g.fillRect(cxh - cw * .15, cy0, cw * 1.3, Math.max(1, ch * .12)); }
+    // now and then a dormer or a skylight on a side roof
+    if (type !== 1 && w2 > w * .3 && Math.random() < .45) { const dx = type === 0 ? R(w * .44, w * .64) : R(w * .3, w * .58), dy = w2 * R(.3, .5), dw = w * .13, dh = w2 * .3;
+      if (Math.random() < .5) { g.fillStyle = mix('#f6efe0', haze, k); g.fillRect(dx, dy, dw, dh); g.fillStyle = mix(roof, '#000000', .2); g.fillRect(dx - dw * .15, dy - dh * .25, dw * 1.3, dh * .3); g.fillStyle = mix('#4a5a78', haze, k); g.fillRect(dx + dw * .25, dy + dh * .2, dw * .5, dh * .55); }
+      else { g.fillStyle = mix('#9fc3e0', haze, k); g.fillRect(dx, dy, dw * .9, dh * .7); g.fillStyle = mix(roof, '#000000', .3); g.fillRect(dx, dy + dh * .7, dw * .9, Math.max(1, dh * .12)); } }
     const fh = w * R(.42, .58);
-    for (let fy = w2 + fh * .3, n = 0; fy < h - fh * .4 && n < 4; fy += fh, n++) {
-      const cols = w > unit * .9 ? 2 : 1;
-      for (let j = 0; j < cols; j++) { const ww = w * .12, wh = fh * .38, wx = cols === 1 ? w / 4 - ww / 2 : w / 2 * (j ? .7 : .3) - ww / 2, on = Math.random() < .55, col = mix(on ? C.winOn : C.winOff, haze, k * .7); g.fillStyle = col; g.fillRect(wx, fy, ww, wh); if (on) winRec(g, wx, fy, ww, wh, col, k); }
-      if (Math.random() < .5) { const on = Math.random() < .4, col = mix(on ? C.winOn : '#4d4f72', haze, k * .7), wx = w * .62 + R(0, w * .18); g.fillStyle = col; g.fillRect(wx, fy, w * .09, fh * .34); if (on) winRec(g, wx, fy, w * .09, fh * .34, col, k); }
+    for (let fy = fy0 + fh * .3, n = 0; fy < h - fh * .4 && n < 3; fy += fh, n++) {
+      for (const wx of wins0) { const ww = w * .12, wh = fh * .38, on = Math.random() < .55, col = mix(on ? C.winOn : C.winOff, haze, k * .7); g.fillStyle = col; g.fillRect(wx, fy, ww, wh); if (on) winRec(g, wx, fy, ww, wh, col, k); }
+      if (type === 0 && Math.random() < .5) { const on = Math.random() < .4, col = mix(on ? C.winOn : '#4a5a78', haze, k * .7), wx = w * .62 + R(0, w * .18); g.fillStyle = col; g.fillRect(wx, fy, w * .09, fh * .34); if (on) winRec(g, wx, fy, w * .09, fh * .34, col, k); }
     }
     g.restore();
     const X = v => flip ? x + w - v * scl : x + v * scl;
+    if (type === 1) return { top: [X(w / 2), y], top2: [X(w / 2), y], eave: [X(w + ov), y + eb], eave2: [X(-ov), y + eb], x, y, w: w * scl, h };
+    if (type === 2) return { top: [X(w * .18), y], top2: [X(w * .82), y], eave: [X(w), y + w2], eave2: [X(0), y + w2], x, y, w: w * scl, h };
     return { top: [X(w / 4), y], top2: [X(3 * w / 4), y], eave: [X(w), y + w2], eave2: [X(0), y + w2], x, y, w: w * scl, h };
   }
   function clump(g, x, y, r, depth) {           // a tree clump: dark body, lit crowns up-left
@@ -2183,6 +2303,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     // the sky, sun, moon and range are drawn behind the town each frame (see frame); here only their geometry
     const tall = ph > W * 1.1, mBase = ph * (tall ? .4 : .42), rH = tall ? W * .19 : Math.min(ph * .26, W * .125);
     geo = { tall, mBase, rH, sea: mBase + ph * .02, Hb: Math.min(ph, mBase + ph * .26), ph }; seed = Math.random() * 1e9 | 0; moodC = []; nearA = -1; wins = []; gIdx = new Map([[g0, 0], [g1, 1], [g2, 2]]);
+    ff = []; for (let i = 0, n = W < 700 ? 18 : 34; i < n; i++) ff.push({ x: R(0, W), y: R(ph * .5, ph * .98), ph: R(0, 7), sp: R(.6, 1.4), r: R(1.2, 2.2) }); shoot = null;
     stars = []; for (let i = 0, n = Math.round(W * mBase / 2600); i < n; i++) stars.push({ x: R(0, W), y: R(border, mBase - rH * .5), r: R(.5, 1.6), ph: R(0, 7) });
     // rolling hills stepping forward: blue-green far, deep green near; one carries tea rows
     [['#6f8f8a', .5, .006, 0], ['#557c6c', .535, .008, 2], ['#41684f', .565, .01, 4], ['#34553f', .59, .012, 1]].forEach(([c, yb, f, ph2], i) => {
@@ -2198,7 +2319,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     g0.fillStyle = C.f0; poly(g0, [[-20, H], ...hill, [W + 20, H]]); g0.fill();
     for (let x = 0; x < W; x += unit * R(.35, .6)) clump(g0, x, hillY(x) + unit * .1, unit * R(.3, .5), .7);
     // drifting cloud bars, flat like a screen print
-    for (let i = 0, n = Math.max(3, Math.round(W / 300)); i < n; i++) { const tc = tCloud(Math.max(20, Math.min(W * R(.04, .065), unit * 1.4)), TPAL[i % TPAL.length]); clouds.push({ ...tc, x: R(0, W), y: Math.max(border + ph * .02, R(border + ph * .06, geo.mBase + ph * .06) - tc.h * .8), v: R(.06, .16), a: 1, ph: R(0, 7) }); }
+    for (let i = 0, n = Math.max(4, Math.round(W / 220)); i < n; i++) clouds.push({ x: R(0, W), y: R(geo.mBase - ph * .12, geo.mBase + ph * .1), w: R(W * .12, W * .3), h: R(ph * .012, ph * .028), v: R(.08, .2), a: R(.75, .95) });
     // rows of houses climbing the hill (takawo's rows), clumps and cypresses between and in front
     const y0 = ph * .56, rows = []; for (let y = y0, ys; y < ph * 1.04; y += ys) { rows.push(y); ys = map(y, y0, ph, ph / 24, ph / 9); }
     const n = rows.length, k1 = Math.max(2, Math.floor(n * .3)), k2 = Math.max(k1 + 1, Math.floor(n * .58));
@@ -2208,7 +2329,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       const g = r < k1 ? g0 : r < k2 ? g1 : g2, depth = Math.max(0, 1 - r / (n * .8)), base = map(ry, y0, ph, unit * .45, unit * 1.7), cur = [];
       const yHill = x => Math.max(ry, hillY(x) + base * .4);
       for (let x = -base * .5, xs; x < W; x += xs) {
-        xs = R(base * .55, base * 1.6); if (Math.random() < (r === k2 || r === k2 + 1 ? .62 : .3)) { xs *= 1.4; continue; }      // gaps where the trees grow (wider in front of the viaduct)
+        xs = R(base * .55, base * 1.6); if (Math.random() < (r === k2 || r === k2 + 1 ? .5 : .16)) { xs *= 1.3; continue; }      // gaps where the trees grow (wider in front of the viaduct)
         const yy = yHill(x) + map(ry, y0, ph, ph / 160, ph / 22) * (Math.random() < .5 ? -1 : 1); if (yy > ph + base) continue;
         cur.push(house(g, x, yy, xs * R(.7, .95), depth));
       }
@@ -2216,7 +2337,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       if (r >= k1) { const lw = Math.max(.5, base / 110), wc = mix('#2a2833', C.haze, depth * .5); cur.forEach((a, i) => { if (cur[i + 1] && Math.random() < .54) wire(g, Math.random() < .5 ? a.top : a.eave, cur[i + 1].eave2, base * R(.08, .3), wc, lw); }); }
       if (r >= k1 && cur.length > 4) for (let q = 0, m = r >= k2 ? 3 : 2; q < m; q++) if (Math.random() < .8) { const i = Math.random() * (cur.length - 4) | 0; flags.push({ a: pick([cur[i].top, cur[i].eave]), b: cur[i + 2 + (Math.random() * 2 | 0)][Math.random() < .5 ? 'top2' : 'eave2'], sag: base * R(.15, .4), sz: base * R(.08, .11), ph: R(0, 6), back: r < k2 }); }
       // trees in front of the row's feet
-      for (let x = R(0, base); x < W; x += base * R(.5, 1.1) * (r === k2 ? 1.8 : 1)) { const yy = yHill(x) + base * R(.9, 1.6); if (yy < ph + base) Math.random() < .12 ? cypress(g, x, yy, base * R(1.4, 2.2), depth) : clump(g, x, yy, base * R(.35, .62), depth); }
+      for (let x = R(0, base); x < W; x += base * R(1.1, 2.2) * (r === k2 ? 1.8 : 1)) { const yy = yHill(x) + base * R(.9, 1.6); if (yy < ph + base) Math.random() < .12 ? cypress(g, x, yy, base * R(1.4, 2.2), depth) : clump(g, x, yy, base * R(.35, .62), depth); }
       if (r === k2 - 1) viaduct(g1, ph);
       prev = cur;
     });
@@ -2303,7 +2424,7 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     tod = still ? todT : tod + (todT - tod) * Math.min(1, dt * .004);
     cx.drawImage(L0, 0, 0, W, H);
-    for (const c of clouds) { c.x += (c.v + wind * 1.2) * dt * .06; if (c.x > W + c.w * .2) c.x = -c.w; if (c.x < -c.w * 1.2) c.x = W; cx.drawImage(c.img, c.x, c.y + Math.sin(t * .0007 + c.ph) * c.h * .04, c.w, c.h); }
+    for (const c of clouds) { c.x += (c.v + wind * 1.2) * dt * .06; if (c.x > W + c.w) c.x = -c.w; if (c.x < -c.w * 1.2) c.x = W + c.w * .2; cx.globalAlpha = c.a; cx.fillStyle = C.cloud; cx.beginPath(); cx.roundRect(c.x, c.y, c.w, c.h, c.h / 2); cx.fill(); cx.globalAlpha = 1; }
     cx.drawImage(L1, 0, 0, W, H);
     drawFlags(cx, t, gust * gDir + tilt * .6, true);
     drawTrain(cx, tx, t);
@@ -2346,6 +2467,9 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       const bg = cx.createLinearGradient(lx, ly, ex, ly); bg.addColorStop(0, 'rgba(255,238,175,.62)'); bg.addColorStop(.45, 'rgba(255,232,165,.22)'); bg.addColorStop(1, 'rgba(255,232,165,0)');
       cx.globalAlpha = na; cx.fillStyle = bg; cx.beginPath(); cx.moveTo(lx, ly - tU * .035); cx.lineTo(ex, ly - tU * .38); cx.lineTo(ex, ly + tU * .62); cx.lineTo(lx, ly + tU * .035); cx.closePath(); cx.fill();
       const lg = cx.createRadialGradient(lx, ly, 0, lx, ly, tU * .22); lg.addColorStop(0, 'rgba(255,248,215,.95)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); cx.fillStyle = lg; cx.fillRect(lx - tU * .22, ly - tU * .22, tU * .44, tU * .44);
+      // fireflies drifting and blinking over the roofs and the tea garden
+      for (const f of ff) { const fx = f.x + Math.sin(t * .00035 * f.sp + f.ph) * tU * .9, fy = f.y + Math.sin(t * .0005 * f.sp + f.ph * 2) * tU * .4, b = Math.pow(Math.max(0, Math.sin(t * .0021 * f.sp + f.ph)), 3) * na;
+        if (b < .02) continue; cx.globalAlpha = b * .34; cx.fillStyle = '#e8ff8a'; cx.beginPath(); cx.arc(fx, fy, f.r * 5, 0, 7); cx.fill(); cx.globalAlpha = b; cx.fillStyle = '#fbffd0'; cx.beginPath(); cx.arc(fx, fy, f.r, 0, 7); cx.fill(); }
       cx.globalAlpha = 1;
     }
     // everything behind the town, painted back to front with destination-over
@@ -2367,6 +2491,10 @@ addEventListener('scroll', () => { cordTop(); if (still) return; if (!wbRaf) wbR
       const mg = cx.createRadialGradient(mx, my, r, mx, my, r * 4); mg.addColorStop(0, 'rgba(220,228,255,.35)'); mg.addColorStop(1, 'rgba(220,228,255,0)'); cx.fillStyle = mg; cx.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8);
     }
     const sa = clamp01((tod - .64) / .26);
+    // now and then a shooting star at night, streaking down behind the range
+    if (!shoot && sa > .6 && !still && Math.random() < .004) shoot = { x: R(W * .15, W * .85), y: R(pic[1] + 10, mBase - rH * 1.1), vx: R(4, 7) * (Math.random() < .5 ? -1 : 1), vy: R(1.6, 2.6), life: 0 };
+    if (shoot) { const s2 = shoot, L = 14; s2.life++; s2.x += s2.vx; s2.y += s2.vy; const k = s2.life / 46, sgr = cx.createLinearGradient(s2.x, s2.y, s2.x - s2.vx * L, s2.y - s2.vy * L); sgr.addColorStop(0, 'rgba(255,250,230,' + (1 - k) * sa + ')'); sgr.addColorStop(1, 'rgba(255,250,230,0)');
+      cx.strokeStyle = sgr; cx.lineWidth = 2; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(s2.x, s2.y); cx.lineTo(s2.x - s2.vx * L, s2.y - s2.vy * L); cx.stroke(); if (k >= 1) shoot = null; }
     if (sa > 0) { cx.fillStyle = '#fff8e6'; for (const s of stars) { cx.globalAlpha = sa * (.55 + .45 * Math.sin(t * .002 + s.ph)); cx.fillRect(s.x, s.y, s.r, s.r); } }
     cx.globalAlpha = 1;
     for (let i = 0; i < 9; i++) { cx.fillStyle = mix(A.sky[i], B.sky[i], fr); cx.fillRect(0, mBase * i / 9, W, mBase / 9 + 1); }
@@ -2424,6 +2552,12 @@ document.querySelectorAll('[data-tc]').forEach(el => { const v = $(el.dataset.tc
 
 /* smooth video: warm the decoder a screen ahead (first frame decoded off the scroll), play only what is on screen */
 const warm = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.preload !== 'auto') { e.target.preload = 'auto'; e.target.load(); warm.unobserve(e.target); } }), { rootMargin: '120% 0px' });
+// works print in as they scroll into view, once
+if (!still) {
+  const pio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const m = e.target; pio.unobserve(m); m.classList.add('go'); requestAnimationFrame(() => m.classList.remove('pr')); setTimeout(() => m.classList.remove('go'), 1300); }), { threshold: .22 });
+  const pr = () => document.querySelectorAll('#list .media').forEach(m => { if (m.dataset.pr) return; m.dataset.pr = 1; if (m.getBoundingClientRect().top > innerHeight * .9) { m.classList.add('pr'); pio.observe(m); } });
+  pr(); new MutationObserver(pr).observe($('list'), { childList: true });
+}
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .2 });
 document.querySelectorAll('[data-v]').forEach(v => { warm.observe(v); io.observe(v); });
 document.addEventListener('visibilitychange', () => document.querySelectorAll('[data-v]').forEach(v => document.hidden ? v.pause() : (v.getBoundingClientRect().top < innerHeight && v.getBoundingClientRect().bottom > 0 && v.play().catch(() => {}))));
